@@ -40,6 +40,14 @@
                 <source>Für Online-Zahlung: Hierhin geht es nach der Zahlung, auch wenn die Bestätigung des Zahlungsanbieters noch aussteht – die Bestätigung kommt dann per E-Mail. Leer: eine einfache Seite von Lanyard.</source>
                 <target>For online payment: shown after paying, also while the provider has not yet confirmed the payment – the confirmation then follows by email. Empty: a plain Lanyard page.</target>
             </trans-unit>
+            <trans-unit id="properties.ticketLogos" xml:space="preserve">
+                <source>Logos auf dem Ticket</source>
+                <target>Logos on the ticket</target>
+            </trans-unit>
+            <trans-unit id="properties.ticketLogos.help" xml:space="preserve">
+                <source>Erscheinen auf dem Ticket-PDF dieser Veranstaltung, z. B. Partner und Sponsoren – auch bei Bestellungen aus dem Backend. Gibt es mehrere Elemente für dieselbe Veranstaltung, zählt das erste.</source>
+                <target>Shown on the ticket PDF of this event, e.g. partners and sponsors – also for orders created in the backend. If several elements exist for the same event, the first one counts.</target>
+            </trans-unit>
             <trans-unit id="ui.label" xml:space="preserve">
                 <source>Ticketbestellung</source>
                 <target>Ticket order</target>

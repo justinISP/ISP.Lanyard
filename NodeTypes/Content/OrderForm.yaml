@@ -41,6 +41,19 @@
           position: 20
           editorOptions:
             nodeTypes: ['Neos.Neos:Document']
+    # Mehrere Bilder gehen in Neos nur über den Asset-Editor
+    ticketLogos:
+      type: array<Neos\Media\Domain\Model\Asset>
+      ui:
+        label: 'ISP.Lanyard:NodeTypes.Content.OrderForm:properties.ticketLogos'
+        help:
+          message: 'ISP.Lanyard:NodeTypes.Content.OrderForm:properties.ticketLogos.help'
+        inspector:
+          group: lanyard
+          position: 50
+          editorOptions:
+            constraints:
+              mediaTypes: ['image/*']
     successPage:
       type: reference
       ui:

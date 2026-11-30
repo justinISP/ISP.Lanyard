@@ -8,8 +8,9 @@
     lanyard:dataUri).
 
     Variablen: language, bookingNumber, eventTitle, holder, fullName,
-    paymentMethod, ticketCount, order und tickets – je Ticket number,
-    count, code, qrCode (data-URI), title, days (Liste), price.
+    paymentMethod, ticketCount, order, logos (data-URIs vom Element
+    "Ticketbestellung") und tickets – je Ticket number, count, code,
+    qrCode (data-URI), title, days (Liste), price.
 </f:comment>
 <!DOCTYPE html>
 <html lang="{language}">
@@ -30,6 +31,8 @@
         th, td { padding: 2mm 0; border-top: 0.3mm solid #999; text-align: left; vertical-align: top; }
         th { width: 45mm; font-weight: normal; color: #555; }
         .note { margin-top: 10mm; font-size: 9pt; color: #555; }
+        .logos { margin-top: 12mm; }
+        .logos img { max-width: 40mm; max-height: 15mm; margin: 0 4mm 4mm 0; vertical-align: middle; }
     </style>
 </head>
 <body>
@@ -62,6 +65,7 @@
             </tr>
         </table>
         <p class="note"><f:translate id="note" package="ISP.Lanyard" source="Tickets" locale="{language}">Jeder QR-Code gilt für eine Person und wird beim Einlass gescannt. Bitte geben Sie ihn nicht weiter.</f:translate></p>
+        <f:if condition="{logos}"><div class="logos"><f:for each="{logos}" as="logo"><img src="{logo}" alt=""></f:for></div></f:if>
     </div>
 </f:for>
 </body>

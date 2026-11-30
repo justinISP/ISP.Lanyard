@@ -31,6 +31,12 @@
             <trans-unit id="properties.successPage.help" xml:space="preserve">
                 <source>Für Online-Zahlung: Hierhin geht es nach der Zahlung, auch wenn die Bestätigung des Zahlungsanbieters noch aussteht – die Bestätigung kommt dann per E-Mail. Leer: eine einfache Seite von Lanyard.</source>
             </trans-unit>
+            <trans-unit id="properties.ticketLogos" xml:space="preserve">
+                <source>Logos auf dem Ticket</source>
+            </trans-unit>
+            <trans-unit id="properties.ticketLogos.help" xml:space="preserve">
+                <source>Erscheinen auf dem Ticket-PDF dieser Veranstaltung, z. B. Partner und Sponsoren – auch bei Bestellungen aus dem Backend. Gibt es mehrere Elemente für dieselbe Veranstaltung, zählt das erste.</source>
+            </trans-unit>
             <trans-unit id="ui.label" xml:space="preserve">
                 <source>Ticketbestellung</source>
             </trans-unit>

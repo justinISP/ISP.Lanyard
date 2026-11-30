@@ -162,6 +162,11 @@ ISP:
         # Mails (Schlüssel aus mail.templates), an die das PDF angehängt
         # wird
         attachTo: ['paid']
+      # Logos vom Element "Ticketbestellung" (ticketLogos), als PNG
+      # verkleinert auf höchstens diese Pixel
+      logos:
+        maximumWidth: 600
+        maximumHeight: 240
 
     mail:
       senderAddress: ''

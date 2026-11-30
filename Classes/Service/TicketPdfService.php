@@ -45,6 +45,9 @@ class TicketPdfService
     #[Flow\Inject]
     protected PaymentService $paymentService;
 
+    #[Flow\Inject]
+    protected TicketLogoService $ticketLogoService;
+
     #[Flow\InjectConfiguration(path: 'tickets', package: 'ISP.Lanyard')]
     protected array $settings = [];
 
@@ -120,6 +123,8 @@ class TicketPdfService
             'fullName' => $order->getFullName(),
             'paymentMethod' => $this->paymentService->getMethodLabel($order->getPaymentMethod(), $language),
             'ticketCount' => count($tickets),
+            // data-URIs, gepflegt am Element "Ticketbestellung"
+            'logos' => $this->ticketLogoService->getLogos($order->getEvent()),
             'tickets' => array_map(fn(Ticket $ticket): array => $this->buildTicket($ticket, count($tickets), $language), $chunks[$part - 1]),
         ]);
 
