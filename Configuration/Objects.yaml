@@ -17,3 +17,13 @@ ISP\Lanyard\Payment\TestGateway:
         arguments:
           1:
             value: ISP_Lanyard_TestGateway
+
+ISP\Lanyard\Service\ScannerService:
+  properties:
+    loginCache:
+      object:
+        factoryObjectName: Neos\Flow\Cache\CacheManager
+        factoryMethodName: getCache
+        arguments:
+          1:
+            value: ISP_Lanyard_ScannerLogin

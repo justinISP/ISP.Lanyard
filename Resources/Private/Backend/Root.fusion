@@ -29,3 +29,9 @@ ISP.Lanyard.Module.Management.SetupController {
     editTicketType = ISP.Lanyard:Backend.Integration.Setup.TicketTypeForm
     editDayTickets = ISP.Lanyard:Backend.Integration.Setup.DayTicketsForm
 }
+
+# saveAccess rendert bei Fehlern das Formular, Pfad im ScannerController
+ISP.Lanyard.Module.Management.ScannerController {
+    index = ISP.Lanyard:Backend.Integration.Scanner.AccessList
+    editAccess = ISP.Lanyard:Backend.Integration.Scanner.AccessForm
+}

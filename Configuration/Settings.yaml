@@ -168,6 +168,16 @@ ISP:
         maximumWidth: 600
         maximumHeight: 240
 
+    # Schnittstelle der Scan-App (/lanyard/api/v1/)
+    scanner:
+      # Erscheint in GET /info, z. B. 'Sportkegel-WM 2027'
+      name: ''
+      # Schutz vor Raten des Zugangs-Passworts: Fehlversuche je IP
+      registration:
+        maxAttempts: 5
+        # Sekunden
+        interval: 900
+
     mail:
       senderAddress: ''
       senderName: ''
@@ -234,6 +244,15 @@ Neos:
               # Stammdaten, erreichbar über den Reiter im Modul. Abgesichert
               # über ISP.Lanyard:ManageSetup, nicht über einen
               # ModulePrivilege – der kann nur zwei Ebenen.
+              # Scanner-Zugänge, ebenfalls über einen Reiter; abgesichert
+              # über ISP.Lanyard:ManageScanners
+              scanner:
+                label: 'Scanner'
+                controller: '\ISP\Lanyard\Controller\Module\Management\ScannerController'
+                description: 'Zugänge und Geräte der Scan-App'
+                icon: 'fas fa-qrcode'
+                hideInMenu: true
+                mainStylesheet: 'Lite'
               setup:
                 label: 'Ticket-Stammdaten'
                 controller: '\ISP\Lanyard\Controller\Module\Management\SetupController'

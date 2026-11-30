@@ -14,7 +14,7 @@ prototype(ISP.Lanyard:Backend.Field) < prototype(Neos.Fusion:Component) {
     value = ''
     error = null
 
-    # text, date, number, textarea oder checkbox
+    # text, date, number, password, textarea oder checkbox
     type = 'text'
     required = false
 
@@ -32,7 +32,7 @@ prototype(ISP.Lanyard:Backend.Field) < prototype(Neos.Fusion:Component) {
                 <ISP.Lanyard:Backend.T id={props.labelId} fallback={props.label} />{props.required ? ' *' : ''}
             </label>
             <input
-                @if.input={props.type == 'text' || props.type == 'date' || props.type == 'number'}
+                @if.input={props.type == 'text' || props.type == 'date' || props.type == 'number' || props.type == 'password'}
                 class="lanyardBackendInput"
                 type={props.type}
                 id={props.id}

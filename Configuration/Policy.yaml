@@ -36,6 +36,15 @@ privilegeTargets:
     'ISP.Lanyard:Payment':
       matcher: 'method(ISP\Lanyard\Controller\PaymentController->(return|notify)Action()) || method(ISP\Lanyard\Controller\TestGatewayController->(show|decide)Action())'
 
+    # Schnittstelle der Scan-App. Für alle freigegeben, das Geräte-Token
+    # prüft der Controller selbst.
+    'ISP.Lanyard:ScannerApi':
+      matcher: 'method(ISP\Lanyard\Controller\ScannerApiController->(info|registerDevice|events|lookup|checkIn)Action())'
+
+    # Scanner-Zugänge und Geräte im Backend-Modul.
+    'ISP.Lanyard:ManageScanners':
+      matcher: 'method(ISP\Lanyard\Controller\Module\Management\ScannerController->.*Action())'
+
 roles:
 
   'Neos.Flow:Everybody':
@@ -43,6 +52,8 @@ roles:
       - privilegeTarget: 'ISP.Lanyard:OptIn'
         permission: GRANT
       - privilegeTarget: 'ISP.Lanyard:Payment'
+        permission: GRANT
+      - privilegeTarget: 'ISP.Lanyard:ScannerApi'
         permission: GRANT
 
   # Sieht das Modul und die Bestellungen, ändert aber nichts.
@@ -61,4 +72,6 @@ roles:
       - privilegeTarget: 'ISP.Lanyard:ManageOrders'
         permission: GRANT
       - privilegeTarget: 'ISP.Lanyard:ManageSetup'
+        permission: GRANT
+      - privilegeTarget: 'ISP.Lanyard:ManageScanners'
         permission: GRANT

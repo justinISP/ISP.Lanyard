@@ -198,6 +198,7 @@ prototype(ISP.Lanyard:Backend.Presentation.OrderDetail) < prototype(Neos.Fusion:
                                     <th><ISP.Lanyard:Backend.T id="field.ticketCode" fallback="Code" /></th>
                                     <th><ISP.Lanyard:Backend.T id="field.ticket" fallback="Ticket" /></th>
                                     <th><ISP.Lanyard:Backend.T id="field.status" fallback="Status" /></th>
+                                    <th><ISP.Lanyard:Backend.T id="field.checkIns" fallback="Einlass" /></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -209,6 +210,10 @@ prototype(ISP.Lanyard:Backend.Presentation.OrderDetail) < prototype(Neos.Fusion:
                                         <td>
                                             <ISP.Lanyard:Backend.T @if.valid={ticket.valid} id="ticket.status.valid" fallback="gültig" />
                                             <ISP.Lanyard:Backend.T @if.cancelled={!ticket.valid} id="ticket.status.cancelled" fallback="storniert" />
+                                        </td>
+                                        <td>
+                                            <Neos.Fusion:Loop items={ticket.checkIns} itemName="checkIn" @glue="<br />">{String.htmlSpecialChars(checkIn)}</Neos.Fusion:Loop>
+                                            {ticket.checkIns ? '' : '–'}
                                         </td>
                                     </tr>
                                 </Neos.Fusion:Loop>

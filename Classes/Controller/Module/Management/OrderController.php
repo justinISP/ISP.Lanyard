@@ -13,6 +13,7 @@ use ISP\Lanyard\Domain\Model\PaymentStatus;
 use ISP\Lanyard\Domain\Model\Ticket;
 use ISP\Lanyard\Domain\Repository\EventDayRepository;
 use ISP\Lanyard\Domain\Repository\EventRepository;
+use ISP\Lanyard\Domain\Repository\CheckInRepository;
 use ISP\Lanyard\Domain\Repository\OrderRepository;
 use ISP\Lanyard\Domain\Repository\TicketRepository;
 use ISP\Lanyard\Domain\Service\OrderHistoryService;
@@ -87,6 +88,9 @@ class OrderController extends AbstractTicketModuleController
 
     #[Flow\Inject]
     protected TicketRepository $ticketRepository;
+
+    #[Flow\Inject]
+    protected CheckInRepository $checkInRepository;
 
     #[Flow\Inject]
     protected TicketPdfService $ticketPdfService;
@@ -191,6 +195,18 @@ class OrderController extends AbstractTicketModuleController
         $tickets = $this->ticketRepository->findByOrderInOrder($order);
         $validTickets = array_filter($tickets, static fn(Ticket $ticket): bool => $ticket->isValid());
 
+        // Einlässe je Ticket, z. B. "22.05. 09:41 · Eingang Nord 1"
+        $checkIns = [];
+
+        foreach ($this->checkInRepository->findByOrder($order) as $checkIn) {
+            $checkIns[$this->persistenceManager->getIdentifierByObject($checkIn->getTicket())][] = sprintf(
+                '%s %s · %s',
+                $checkIn->getEventDay()->getDate()->format('d.m.'),
+                $checkIn->getScannedAt()->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('H:i'),
+                $checkIn->getDeviceName()
+            );
+        }
+
         $detail += [
             'phone' => $order->getPhone(),
             'message' => $order->getMessage(),
@@ -210,11 +226,12 @@ class OrderController extends AbstractTicketModuleController
             // Storno erstattet über das Gateway
             'refundOnCancel' => $online && $order->getPaymentStatus() === PaymentStatus::PAID,
             'items' => [],
-            'tickets' => array_map(static fn(Ticket $ticket): array => [
+            'tickets' => array_map(fn(Ticket $ticket): array => [
                 'number' => $ticket->getNumber(),
                 'code' => $ticket->getCode(),
                 'title' => $ticket->getOrderItem()->getTicketTypeTitle(),
                 'valid' => $ticket->isValid(),
+                'checkIns' => $checkIns[$this->persistenceManager->getIdentifierByObject($ticket)] ?? [],
             ], $tickets),
             // Je Datei ein Download, große Bestellungen haben mehrere
             'ticketFiles' => range(1, max(1, $this->ticketPdfService->getFileCount($order))),

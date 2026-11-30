@@ -1,0 +1,243 @@
+##
+# Scanner-Zugänge und Geräte. Kontext aus dem ScannerController.
+#
+
+#
+# Liste der Zugänge – Kontext: accesses
+#
+prototype(ISP.Lanyard:Backend.Integration.Scanner.AccessList) < prototype(ISP.Lanyard:Backend.Integration.Layout) {
+    active = 'scanner'
+
+    content = ISP.Lanyard:Backend.Presentation.Scanner.AccessList {
+        newUri = Neos.Fusion:UriBuilder {
+            action = 'editAccess'
+        }
+        accesses = Neos.Fusion:Map {
+            items = ${accesses}
+            itemRenderer = Neos.Fusion:DataStructure {
+                @apply.item = ${item}
+                editUri = Neos.Fusion:UriBuilder {
+                    action = 'editAccess'
+                    arguments.access = ${item.identifier}
+                }
+            }
+        }
+    }
+}
+
+prototype(ISP.Lanyard:Backend.Presentation.Scanner.AccessList) < prototype(Neos.Fusion:Component) {
+    accesses = ${[]}
+    newUri = ''
+
+    renderer = afx`
+        <header class="lanyardBackendHead">
+            <div>
+                <h2><ISP.Lanyard:Backend.T id="scanner.title" fallback="Scanner" /></h2>
+                <p><ISP.Lanyard:Backend.T id="scanner.description" fallback="Zugänge für die Scan-App am Einlass. Ein Gerät meldet sich einmal mit dem Passwort eines Zugangs an und sieht dann dessen Veranstaltungen." /></p>
+            </div>
+            <div class="lanyardBackendHeadActions">
+                <ISP.Lanyard:Backend.Button href={props.newUri} variant="primary" icon="plus">
+                    <ISP.Lanyard:Backend.T id="scanner.access.new" fallback="Neuer Zugang" />
+                </ISP.Lanyard:Backend.Button>
+            </div>
+        </header>
+
+        <div class="lanyardBackendEmpty" @if.empty={!props.accesses}>
+            <ISP.Lanyard:Backend.T id="scanner.access.empty" fallback="Noch kein Zugang angelegt." />
+        </div>
+
+        <div class="lanyardBackendTableWrap" @if.hasAccesses={props.accesses}>
+            <table class="lanyardBackendTable">
+                <thead>
+                    <tr>
+                        <th><ISP.Lanyard:Backend.T id="scanner.column.name" fallback="Name" /></th>
+                        <th><ISP.Lanyard:Backend.T id="scanner.column.events" fallback="Veranstaltungen" /></th>
+                        <th class="lanyardBackendNum"><ISP.Lanyard:Backend.T id="scanner.column.devices" fallback="Geräte" /></th>
+                        <th><ISP.Lanyard:Backend.T id="field.status" fallback="Status" /></th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <Neos.Fusion:Loop items={props.accesses} itemName="access">
+                        <tr class={access.active ? '' : 'lanyardBackendRow--muted'}>
+                            <td><a href={access.editUri}>{String.htmlSpecialChars(access.name)}</a></td>
+                            <td>{access.events ? String.htmlSpecialChars(access.events) : ''}<span @if.all={!access.events} class="lanyardBackendSub"><ISP.Lanyard:Backend.T id="scanner.allEvents" fallback="alle" /></span></td>
+                            <td class="lanyardBackendNum">{access.deviceCount}</td>
+                            <td class="lanyardBackendStatusCell">
+                                <span @if.open={access.active && access.hasPassword} class="lanyardBackendBadge lanyardBackendBadge--success"><ISP.Lanyard:Backend.T id="scanner.status.open" fallback="aktiv" /></span>
+                                <span @if.closed={access.active && !access.hasPassword} class="lanyardBackendBadge"><ISP.Lanyard:Backend.T id="scanner.status.noPassword" fallback="aktiv, keine Neuanmeldung" /></span>
+                                <span @if.inactive={!access.active} class="lanyardBackendBadge"><ISP.Lanyard:Backend.T id="setup.inactive" fallback="inaktiv" /></span>
+                            </td>
+                            <td class="lanyardBackendActionCell">
+                                <ISP.Lanyard:Backend.IconButton href={access.editUri} icon="edit" labelId="setup.edit" label="Bearbeiten" />
+                            </td>
+                        </tr>
+                    </Neos.Fusion:Loop>
+                </tbody>
+            </table>
+        </div>
+    `
+}
+
+#
+# Formular eines Zugangs mit seinen Geräten – Kontext: access, values,
+# errors, events, devices, apiUri
+#
+prototype(ISP.Lanyard:Backend.Integration.Scanner.AccessForm) < prototype(ISP.Lanyard:Backend.Integration.Layout) {
+    active = 'scanner'
+
+    content = ISP.Lanyard:Backend.Presentation.Scanner.AccessForm {
+        access = ${access}
+        values = ${values}
+        errors = ${errors}
+        events = ${events}
+        apiUri = ${apiUri}
+        backUri = Neos.Fusion:UriBuilder {
+            action = 'index'
+        }
+        saveUri = Neos.Fusion:UriBuilder {
+            action = 'saveAccess'
+            arguments = ${access ? {access: access.identifier} : {}}
+        }
+        deleteUri = Neos.Fusion:UriBuilder {
+            action = 'deleteAccess'
+            arguments.access = ${access.identifier}
+            @if.hasAccess = ${access}
+        }
+        devices = Neos.Fusion:Map {
+            items = ${devices}
+            itemRenderer = Neos.Fusion:DataStructure {
+                @apply.item = ${item}
+                blockUri = Neos.Fusion:UriBuilder {
+                    action = ${item.blocked ? 'unblockDevice' : 'blockDevice'}
+                    arguments.device = ${item.identifier}
+                }
+                deleteUri = Neos.Fusion:UriBuilder {
+                    action = 'deleteDevice'
+                    arguments.device = ${item.identifier}
+                }
+            }
+        }
+    }
+}
+
+prototype(ISP.Lanyard:Backend.Presentation.Scanner.AccessForm) < prototype(Neos.Fusion:Component) {
+    access = null
+    values = ${{}}
+    errors = ${{}}
+    events = ${[]}
+    devices = ${[]}
+    apiUri = ''
+    backUri = ''
+    saveUri = ''
+    deleteUri = null
+
+    renderer = afx`
+        <a href={props.backUri} class="lanyardBackendBack">
+            <ISP.Lanyard:Backend.Icon name="arrowLeft" />
+            <ISP.Lanyard:Backend.T id="setup.back" fallback="Zur Übersicht" />
+        </a>
+
+        <header class="lanyardBackendHead">
+            <div>
+                <h2 @if.isNew={!props.access}><ISP.Lanyard:Backend.T id="scanner.access.newTitle" fallback="Neuer Zugang" /></h2>
+                <h2 @if.isExisting={props.access}>{String.htmlSpecialChars(props.access.name)}</h2>
+                <p>
+                    <ISP.Lanyard:Backend.T id="scanner.access.apiHint" fallback="Adresse für die App:" />
+                    {' '}<span class="lanyardBackendCode">{String.htmlSpecialChars(props.apiUri)}</span>
+                </p>
+            </div>
+            <div class="lanyardBackendHeadActions">
+                <ISP.Lanyard:Backend.PostButton @if.hasAccess={props.access} uri={props.deleteUri} labelId="scanner.access.delete" label="Zugang löschen" />
+            </div>
+        </header>
+
+        <div class="lanyardBackendPanel lanyardBackendPanel--accent">
+            <form method="post" action={props.saveUri} class="lanyardBackendForm lanyardBackendForm--pairs" autocomplete="off">
+                <ISP.Lanyard:Backend.CsrfField />
+                <ISP.Lanyard:Backend.Field name="name" labelId="scanner.field.name" label="Name" helpId="scanner.help.name" help="Z. B. „Einlass Jugend-WM“ – nur zur Übersicht." required={true} value={props.values.name} error={props.errors.name} />
+                <ISP.Lanyard:Backend.Field name="active" type="checkbox" labelId="scanner.field.active" label="Aktiv – Geräte dieses Zugangs können scannen" value={props.values.active} />
+                <ISP.Lanyard:Backend.Field
+                    name="password"
+                    type="password"
+                    labelId="scanner.field.password"
+                    label={props.access ? 'Neues Passwort' : 'Passwort'}
+                    helpId={props.access ? 'scanner.help.passwordChange' : 'scanner.help.password'}
+                    help={props.access ? 'Leer lassen, um das bisherige zu behalten. Angemeldete Geräte bleiben angemeldet.' : 'Mindestens 10 Zeichen. Damit melden sich die Geräte in der App an.'}
+                    required={!props.access}
+                    value=""
+                    error={props.errors.password}
+                />
+                <ISP.Lanyard:Backend.Field
+                    @if.hasPassword={props.access && props.access.hasPassword}
+                    name="removePassword"
+                    type="checkbox"
+                    labelId="scanner.field.removePassword"
+                    label="Passwort entfernen – keine neuen Geräte, angemeldete arbeiten weiter"
+                    value=""
+                />
+
+                <div class="lanyardBackendField">
+                    <span class="lanyardBackendFieldLabel"><ISP.Lanyard:Backend.T id="scanner.field.events" fallback="Veranstaltungen" /></span>
+                    <span class="lanyardBackendFieldHelp"><ISP.Lanyard:Backend.T id="scanner.help.events" fallback="Ohne Auswahl sehen die Geräte alle Veranstaltungen." /></span>
+                    <div class="lanyardBackendChoices">
+                        <Neos.Fusion:Loop items={props.events} itemName="event">
+                            <label class="lanyardBackendCheck">
+                                <input type="checkbox" name="moduleArguments[input][events][]" value={event.identifier} checked={Array.indexOf(props.values.events, event.identifier) > -1} />
+                                {String.htmlSpecialChars(event.title)}
+                            </label>
+                        </Neos.Fusion:Loop>
+                    </div>
+                </div>
+
+                <div class="lanyardBackendFormActions">
+                    <ISP.Lanyard:Backend.Button variant="primary" icon="check">
+                        <ISP.Lanyard:Backend.T id="setup.save" fallback="Speichern" />
+                    </ISP.Lanyard:Backend.Button>
+                </div>
+            </form>
+        </div>
+
+        <section class="lanyardBackendSection" @if.hasAccess={props.access}>
+            <header class="lanyardBackendHead">
+                <div>
+                    <h2><ISP.Lanyard:Backend.T id="scanner.devices" fallback="Geräte" /></h2>
+                    <p><ISP.Lanyard:Backend.T id="scanner.devices.hint" fallback="Angemeldete Geräte. Ein gesperrtes oder gelöschtes Gerät kann nicht mehr scannen; ein gelöschtes kann sich mit dem Passwort neu anmelden." /></p>
+                </div>
+            </header>
+            <div class="lanyardBackendEmpty" @if.noDevices={!props.devices}>
+                <ISP.Lanyard:Backend.T id="scanner.devices.empty" fallback="Noch kein Gerät angemeldet." />
+            </div>
+            <div class="lanyardBackendTableWrap" @if.hasDevices={props.devices}>
+                <table class="lanyardBackendTable">
+                    <thead>
+                        <tr>
+                            <th><ISP.Lanyard:Backend.T id="scanner.column.name" fallback="Name" /></th>
+                            <th><ISP.Lanyard:Backend.T id="scanner.column.registered" fallback="Angemeldet" /></th>
+                            <th><ISP.Lanyard:Backend.T id="scanner.column.lastSeen" fallback="Zuletzt aktiv" /></th>
+                            <th><ISP.Lanyard:Backend.T id="field.status" fallback="Status" /></th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <Neos.Fusion:Loop items={props.devices} itemName="device">
+                            <tr class={device.blocked ? 'lanyardBackendRow--muted' : ''}>
+                                <td>{String.htmlSpecialChars(device.name)}</td>
+                                <td class="lanyardBackendNowrap">{device.createdAt}</td>
+                                <td class="lanyardBackendNowrap">{device.lastSeenAt || '–'}</td>
+                                <td class="lanyardBackendStatusCell">
+                                    <span @if.ok={!device.blocked} class="lanyardBackendBadge lanyardBackendBadge--success"><ISP.Lanyard:Backend.T id="scanner.device.active" fallback="aktiv" /></span>
+                                    <span @if.blocked={device.blocked} class="lanyardBackendBadge lanyardBackendBadge--danger"><ISP.Lanyard:Backend.T id="scanner.device.blocked" fallback="gesperrt" /></span>
+                                </td>
+                                <td class="lanyardBackendActionCell lanyardBackendNowrap">
+                                    <ISP.Lanyard:Backend.PostButton uri={device.blockUri} square={true} variant={device.blocked ? 'neutral' : 'danger'} icon={device.blocked ? 'check' : 'ban'} labelId={device.blocked ? 'scanner.device.unblock' : 'scanner.device.block'} label={device.blocked ? 'Freigeben' : 'Sperren'} />
+                                    <ISP.Lanyard:Backend.PostButton uri={device.deleteUri} square={true} labelId="scanner.device.delete" label="Löschen" />
+                                </td>
+                            </tr>
+                        </Neos.Fusion:Loop>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    `
+}

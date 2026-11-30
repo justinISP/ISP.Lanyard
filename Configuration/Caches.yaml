@@ -8,6 +8,13 @@ ISP_Lanyard_RateLimit:
   backend: Neos\Cache\Backend\FileBackend
 
 #
+# Fehlversuche bei der Anmeldung von Scan-Geräten je IP-Hash.
+#
+ISP_Lanyard_ScannerLogin:
+  frontend: Neos\Cache\Frontend\VariableFrontend
+  backend: Neos\Cache\Backend\FileBackend
+
+#
 # Zustand des Test-Gateways – steht für die Daten beim Anbieter und
 # überlebt deshalb einen Cache-Flush.
 #

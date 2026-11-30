@@ -65,3 +65,56 @@
     '@action': 'decide'
     '@format': 'html'
   httpMethods: ['POST']
+
+#
+# Schnittstelle der Scan-App, siehe ScannerApiController. Immer JSON.
+#
+-
+  name: 'Scanner-API: Info'
+  uriPattern: 'lanyard/api/v1/info'
+  defaults:
+    '@package': 'ISP.Lanyard'
+    '@controller': 'ScannerApi'
+    '@action': 'info'
+    '@format': 'json'
+  httpMethods: ['GET']
+
+-
+  name: 'Scanner-API: Gerät anmelden'
+  uriPattern: 'lanyard/api/v1/devices'
+  defaults:
+    '@package': 'ISP.Lanyard'
+    '@controller': 'ScannerApi'
+    '@action': 'registerDevice'
+    '@format': 'json'
+  httpMethods: ['POST']
+
+-
+  name: 'Scanner-API: Veranstaltungen'
+  uriPattern: 'lanyard/api/v1/events'
+  defaults:
+    '@package': 'ISP.Lanyard'
+    '@controller': 'ScannerApi'
+    '@action': 'events'
+    '@format': 'json'
+  httpMethods: ['GET']
+
+-
+  name: 'Scanner-API: Ticket nachschlagen'
+  uriPattern: 'lanyard/api/v1/tickets/lookup'
+  defaults:
+    '@package': 'ISP.Lanyard'
+    '@controller': 'ScannerApi'
+    '@action': 'lookup'
+    '@format': 'json'
+  httpMethods: ['POST']
+
+-
+  name: 'Scanner-API: Einlass'
+  uriPattern: 'lanyard/api/v1/checkins'
+  defaults:
+    '@package': 'ISP.Lanyard'
+    '@controller': 'ScannerApi'
+    '@action': 'checkIn'
+    '@format': 'json'
+  httpMethods: ['POST']

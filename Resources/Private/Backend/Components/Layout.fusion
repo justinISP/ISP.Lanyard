@@ -15,6 +15,7 @@ prototype(ISP.Lanyard:Backend.Integration.Layout) < prototype(ISP.Lanyard:Backen
     capacityUri = ${lanyardTabs.capacity}
     pickupUri = ${lanyardTabs.pickup}
     setupUri = ${lanyardTabs.setup}
+    scannerUri = ${lanyardTabs.scanner}
     flashMessages = ${flashMessages}
 }
 
@@ -28,13 +29,15 @@ prototype(ISP.Lanyard:Backend.Integration.Layout) < prototype(ISP.Lanyard:Backen
 #
 prototype(ISP.Lanyard:Backend.Presentation.Layout) < prototype(Neos.Fusion:Component) {
 
-    # 'list', 'capacity', 'pickup' oder 'setup'
+    # 'list', 'capacity', 'pickup', 'setup' oder 'scanner'
     active = 'list'
     listUri = ''
     capacityUri = ''
     pickupUri = ''
     # Leer, wenn der Benutzer keine Stammdaten pflegen darf
     setupUri = null
+    # Leer, wenn der Benutzer keine Scanner-Zugänge pflegen darf
+    scannerUri = null
     flashMessages = ${[]}
     content = ''
 
@@ -274,6 +277,9 @@ prototype(ISP.Lanyard:Backend.Presentation.Layout) < prototype(Neos.Fusion:Compo
                 </li>
                 <li @if.canSetup={props.setupUri} class={props.active == 'setup' ? 'lanyardBackendTab lanyardBackendTab--active' : 'lanyardBackendTab'}>
                     <a href={props.setupUri}><ISP.Lanyard:Backend.T id="nav.setup" fallback="Stammdaten" /></a>
+                </li>
+                <li @if.canScanner={props.scannerUri} class={props.active == 'scanner' ? 'lanyardBackendTab lanyardBackendTab--active' : 'lanyardBackendTab'}>
+                    <a href={props.scannerUri}><ISP.Lanyard:Backend.T id="nav.scanner" fallback="Scanner" /></a>
                 </li>
             </ul>
             {props.content}

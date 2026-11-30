@@ -26,9 +26,11 @@ abstract class AbstractTicketModuleController extends AbstractModuleController
 {
     public const PRIVILEGE_MANAGE_ORDERS = 'ISP.Lanyard:ManageOrders';
     public const PRIVILEGE_MANAGE_SETUP = 'ISP.Lanyard:ManageSetup';
+    public const PRIVILEGE_MANAGE_SCANNERS = 'ISP.Lanyard:ManageScanners';
 
     public const MODULE_ORDERS = 'management/lanyard';
     public const MODULE_SETUP = 'management/lanyard/setup';
+    public const MODULE_SCANNER = 'management/lanyard/scanner';
 
     /**
      * @var string
@@ -52,6 +54,7 @@ abstract class AbstractTicketModuleController extends AbstractModuleController
         $can = [
             'manageOrders' => $this->isGranted(self::PRIVILEGE_MANAGE_ORDERS),
             'manageSetup' => $this->isGranted(self::PRIVILEGE_MANAGE_SETUP),
+            'manageScanners' => $this->isGranted(self::PRIVILEGE_MANAGE_SCANNERS),
         ];
 
         $view->assignMultiple([
@@ -62,6 +65,7 @@ abstract class AbstractTicketModuleController extends AbstractModuleController
                 'capacity' => $this->moduleUri(self::MODULE_ORDERS, 'capacity'),
                 'pickup' => $this->moduleUri(self::MODULE_ORDERS, 'pickup'),
                 'setup' => $can['manageSetup'] ? $this->moduleUri(self::MODULE_SETUP, 'index') : null,
+                'scanner' => $can['manageScanners'] ? $this->moduleUri(self::MODULE_SCANNER, 'index') : null,
             ],
             'flashMessages' => $this->controllerContext->getFlashMessageContainer()->getMessagesAndFlush(),
         ]);
