@@ -39,7 +39,7 @@ privilegeTargets:
     # Schnittstelle der Scan-App. Für alle freigegeben, das Geräte-Token
     # prüft der Controller selbst.
     'ISP.Lanyard:ScannerApi':
-      matcher: 'method(ISP\Lanyard\Controller\ScannerApiController->(info|registerDevice|events|lookup|checkIn)Action())'
+      matcher: 'method(ISP\Lanyard\Controller\ScannerApiController->(info|registerDevice|events|lookup|checkIn|notFound)Action())'
 
     # Scanner-Zugänge und Geräte im Backend-Modul.
     'ISP.Lanyard:ManageScanners':

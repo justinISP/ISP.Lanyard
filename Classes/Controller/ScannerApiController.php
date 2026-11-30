@@ -60,6 +60,15 @@ class ScannerApiController extends ActionController
     }
 
     /**
+     * Jeder andere Pfad unter /lanyard/api/v1/ – als JSON, damit die App
+     * keine HTML-Seite von Neos auswerten muss.
+     */
+    public function notFoundAction(): string
+    {
+        return $this->json(404, ['error' => 'notFound', 'message' => 'No such endpoint. Endpoints: GET /info, POST /devices, GET /events, POST /tickets/lookup, POST /checkins.']);
+    }
+
+    /**
      * POST /devices {password, name} – ohne Anmeldung. Liefert das
      * Geräte-Token, nur dieses eine Mal.
      */

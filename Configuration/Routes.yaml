@@ -69,6 +69,18 @@
 #
 # Schnittstelle der Scan-App, siehe ScannerApiController. Immer JSON.
 #
+# Die Basisadresse antwortet wie /info – das ist die Adresse, die das
+# Backend für die App anzeigt.
+-
+  name: 'Scanner-API: Basisadresse'
+  uriPattern: 'lanyard/api/v1'
+  defaults:
+    '@package': 'ISP.Lanyard'
+    '@controller': 'ScannerApi'
+    '@action': 'info'
+    '@format': 'json'
+  httpMethods: ['GET']
+
 -
   name: 'Scanner-API: Info'
   uriPattern: 'lanyard/api/v1/info'
@@ -118,3 +130,17 @@
     '@action': 'checkIn'
     '@format': 'json'
   httpMethods: ['POST']
+
+# Alles andere unter /lanyard/api/v1/ bekommt eine JSON-404 statt der
+# HTML-Fehlerseite von Neos. Muss die letzte Route der Schnittstelle sein.
+-
+  name: 'Scanner-API: unbekannter Pfad'
+  uriPattern: 'lanyard/api/v1/{path}'
+  defaults:
+    '@package': 'ISP.Lanyard'
+    '@controller': 'ScannerApi'
+    '@action': 'notFound'
+    '@format': 'json'
+  routeParts:
+    path:
+      handler: 'ISP\Lanyard\Routing\AnyPathRoutePartHandler'
