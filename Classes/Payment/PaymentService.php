@@ -76,7 +76,8 @@ class PaymentService
      * Eingeschaltete Zahlungsarten in der Reihenfolge von "position".
      * Online-Zahlungsarten, deren Gateway nicht zur Verfügung steht
      * (nicht konfiguriert, Test-Gateway im Production-Kontext), fallen
-     * weg.
+     * weg – ebenso solche ohne gültigen "type". Die liefen sonst
+     * unbemerkt als Offline-Zahlung über Opt-in und Freigabe.
      *
      * @return array<string, array<string, mixed>>
      */
@@ -86,7 +87,11 @@ class PaymentService
             (array)($this->settings['methods'] ?? []),
             fn($method): bool => is_array($method)
                 && ($method['enabled'] ?? false) === true
-                && (($method['type'] ?? '') !== self::TYPE_ONLINE || $this->isGatewayAvailable((string)($method['gateway'] ?? '')))
+                && match ($method['type'] ?? null) {
+                    self::TYPE_ONLINE => $this->isGatewayAvailable((string)($method['gateway'] ?? '')),
+                    self::TYPE_OFFLINE => true,
+                    default => false,
+                }
         );
 
         uasort($methods, static fn(array $a, array $b): int => ($a['position'] ?? 0) <=> ($b['position'] ?? 0));
