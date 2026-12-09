@@ -215,7 +215,7 @@ class PaymentService
             throw $exception;
         }
 
-        $this->orderService->recordPaymentStarted($order, $session->reference, $session->returnSecret);
+        $this->orderService->recordPaymentStarted($order, $session->reference, $session->returnSecret, $this->gatewayKeyFor($order));
 
         return $session->redirectUri;
     }
@@ -447,9 +447,15 @@ class PaymentService
         return $gateway->isAvailable();
     }
 
+    /**
+     * Das Gateway, über das die Zahlung lief. Erst beim Start gilt das
+     * der Zahlungsart – und für Bestellungen von vor 2026-12-09, die
+     * es noch nicht gespeichert haben.
+     */
     protected function gatewayKeyFor(Order $order): string
     {
-        return (string)($this->settings['methods'][$order->getPaymentMethod()]['gateway'] ?? '');
+        return $order->getPaymentGateway()
+            ?? (string)($this->settings['methods'][$order->getPaymentMethod()]['gateway'] ?? '');
     }
 
     protected function gatewayFor(Order $order): ?PaymentGatewayInterface

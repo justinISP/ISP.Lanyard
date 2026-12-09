@@ -118,6 +118,32 @@ ISP:
           connectTimeout: 5
           readTimeout: 30
 
+        # VR Payment, Zahlungsseite des Anbieters. Zugangsdaten setzt das
+        # Sitepackage; ohne sie ist das Gateway nicht verfügbar. Aus dem
+        # Portal: Space-ID, dazu User-ID und Authentication Key eines
+        # Application Users mit Rechten auf den Space. Webhook-Listener
+        # auf "Transaction" mit der URL aus payment.notifyUri
+        # ({gateway} = vrpayment) im Portal anlegen.
+        vrpayment:
+          className: 'ISP\Lanyard\Payment\VrPaymentGateway'
+          spaceId: ''
+          userId: ''
+          authenticationKey: ''
+          # test = Testumgebung erzwingen (keine echten Zahlungen),
+          # production = Live erzwingen, leer = Einstellung des Space
+          environment: ''
+          # Optional: eigene Darstellung der Zahlungsseite (Space View)
+          spaceViewId: ''
+          # Optional: IDs der erlaubten Zahlart-Konfigurationen, leer = alle
+          # im Space aktiven
+          allowedPaymentMethodConfigurations: []
+          # Webhooks ohne Signatur (X-Signature) abweisen. Ausschalten nur,
+          # wenn der Space nicht signiert – gebucht wird ohnehin nur nach
+          # Abfrage bei VR Payment.
+          requireWebhookSignature: true
+          # Sekunden
+          requestTimeout: 30
+
       # Fusion für Rückkehrseite und Test-Gateway, gerendert wird der
       # Pfad 'lanyardPayment'. Wie optIn.fusionPathPatterns.
       fusionPathPatterns:

@@ -216,6 +216,17 @@ class Order
     protected ?string $paymentReference = null;
 
     /**
+     * Schlüssel des Gateways (payment.gateways.<schlüssel>), über das
+     * die Zahlung lief. Steht an der Bestellung, damit ein Wechsel des
+     * Gateways offene Zahlungen und Erstattungen nicht umleitet.
+     *
+     * @var string|null
+     *
+     * @ORM\Column(nullable=true)
+     */
+    protected ?string $paymentGateway = null;
+
+    /**
      * Geheimnis in der Rückkehr-URL vom Gateway, wie das Opt-in-Token
      * getrennt von der Buchungsnummer.
      *
@@ -563,6 +574,16 @@ class Order
     public function setPaymentReference(?string $paymentReference): void
     {
         $this->paymentReference = $paymentReference;
+    }
+
+    public function getPaymentGateway(): ?string
+    {
+        return $this->paymentGateway;
+    }
+
+    public function setPaymentGateway(?string $paymentGateway): void
+    {
+        $this->paymentGateway = $paymentGateway;
     }
 
     public function getPaymentToken(): ?string

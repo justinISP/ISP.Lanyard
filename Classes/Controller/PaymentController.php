@@ -57,7 +57,8 @@ class PaymentController extends ActionController
         $order = $this->paymentService->findOrderByToken($token);
 
         // Gehört die Rückkehr zu diesem Zahlungsvorgang? PAYONE hängt dafür
-        // RETURNMAC an die Rückkehr-URL.
+        // RETURNMAC an die Rückkehr-URL, bei VR Payment das Gateway selbst
+        // ein Geheimnis.
         if ($order !== null && !$this->paymentService->verifyReturn($order, $this->request->getHttpRequest())) {
             $this->logger->warning(sprintf('ISP.Lanyard: Rückkehr zu Bestellung %s ohne passendes Rückkehr-Geheimnis.', $order->getBookingNumber()));
             $order = null;

@@ -11,6 +11,7 @@
         "neos/fluid-adaptor": "^8.3",
         "neos/symfonymailer": "^1.0",
         "online-payments/sdk-php": "^13.1",
+        "vrpayment/sdk": "^5.2",
         "dompdf/dompdf": "^3.1",
         "chillerlan/php-qrcode": "^5.0"
     },

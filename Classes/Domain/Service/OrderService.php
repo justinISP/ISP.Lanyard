@@ -119,9 +119,10 @@ class OrderService
      * Merkt sich die Kennung des Zahlungsvorgangs beim Gateway und das
      * Geheimnis für die Rückkehr. Der Status ändert sich nicht.
      */
-    public function recordPaymentStarted(Order $order, string $reference, ?string $returnSecret = null): void
+    public function recordPaymentStarted(Order $order, string $reference, ?string $returnSecret = null, ?string $gateway = null): void
     {
-        $this->transactional(function () use ($order, $reference, $returnSecret): void {
+        $this->transactional(function () use ($order, $reference, $returnSecret, $gateway): void {
+            $order->setPaymentGateway($gateway);
             $order->setPaymentReference($reference);
             $order->setPaymentReturnSecret($returnSecret);
             $order->touch();
