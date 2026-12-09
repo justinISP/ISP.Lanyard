@@ -75,11 +75,18 @@ ISP:
       # markiert das Orga-Team. Bezeichnungen in ISP.Lanyard/Form.xlf
       # (paymentMethod.<schlüssel>). Alle aus: Ohne eingeschaltete
       # Zahlungsart fragt das Formular keine ab.
+      #
+      # Welcher Anbieter kassiert, ergibt sich aus den Zugangsdaten: Hat
+      # genau ein Gateway unter "gateways" vollständige Zugangsdaten,
+      # nimmt "online" dieses. "gateway" legt es ausdrücklich fest, nötig
+      # nur, wenn mehrere Zugangsdaten haben, oder für das Test-Gateway.
+      # Ist eine Zahlungsart eingeschaltet, aber nicht verfügbar, zeigt
+      # das Backend den Grund und das Formular nimmt keine Bestellungen an.
       methods:
         online:
           enabled: false
           type: online
-          gateway: test
+          gateway: ''
           position: 10
         prepayment:
           enabled: false
@@ -92,9 +99,11 @@ ISP:
 
       gateways:
         # Simuliert einen Zahlungsanbieter. Im Production-Kontext
-        # gesperrt, solange allowInProduction nicht gesetzt ist.
+        # gesperrt, solange allowInProduction nicht gesetzt ist. Nur mit
+        # methods.online.gateway: test, nie automatisch.
         test:
           className: 'ISP\Lanyard\Payment\TestGateway'
+          automatic: false
           checkoutUri: '/lanyard/payment/test-gateway?reference={reference}'
           # Sekunden bis zur Bestätigung beim Ausgang "verzögert"
           confirmationDelay: 30

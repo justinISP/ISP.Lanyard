@@ -19,7 +19,6 @@ use ISP\Lanyard\Domain\Repository\TicketRepository;
 use ISP\Lanyard\Domain\Service\OrderHistoryService;
 use ISP\Lanyard\Domain\Service\OrderService;
 use ISP\Lanyard\Payment\PaymentException;
-use ISP\Lanyard\Payment\PaymentService;
 use ISP\Lanyard\Service\CsvWriter;
 use ISP\Lanyard\Service\MailService;
 use ISP\Lanyard\Service\OrderAdminService;
@@ -74,9 +73,6 @@ class OrderController extends AbstractTicketModuleController
 
     #[Flow\Inject]
     protected OrderAdminService $orderAdminService;
-
-    #[Flow\Inject]
-    protected PaymentService $paymentService;
 
     #[Flow\Inject]
     protected CsvWriter $csvWriter;

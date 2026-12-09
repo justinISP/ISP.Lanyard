@@ -14,6 +14,7 @@ use Neos\Flow\Mvc\ActionResponse;
 use Neos\Fusion\Form\Runtime\Action\AbstractAction;
 use Neos\Fusion\Form\Runtime\Domain\Exception\ActionException;
 use Psr\Http\Message\UriFactoryInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Legt die Bestellung aus einem abgeschickten Formular an.
@@ -33,7 +34,8 @@ use Psr\Http\Message\UriFactoryInterface;
  * - successUri, failureUri: Seiten nach der Online-Zahlung (optional)
  * - message: Inhalt nach dem Absenden ohne Online-Zahlung
  * - soldOutMessage: Plätze zwischen Prüfung und Buchung weg
- * - paymentErrorMessage: Gateway nicht erreichbar
+ * - paymentErrorMessage: Gateway nicht erreichbar, oder eingeschaltete
+ *   Zahlungsarten sind alle nicht verfügbar
  */
 class PlaceOrderAction extends AbstractAction
 {
@@ -49,6 +51,9 @@ class PlaceOrderAction extends AbstractAction
     #[Flow\Inject]
     protected RateLimitService $rateLimitService;
 
+    #[Flow\Inject(name: 'Neos.Flow:SystemLogger', lazy: false)]
+    protected LoggerInterface $logger;
+
     #[Flow\Inject]
     protected UriFactoryInterface $uriFactory;
 
@@ -61,6 +66,16 @@ class PlaceOrderAction extends AbstractAction
 
         if ($event === null) {
             throw new ActionException('ISP.Lanyard:PlaceOrder needs an active event.', 1761480301);
+        }
+
+        // Zahlungsarten eingeschaltet, aber keine verfügbar (z. B. Zugangsdaten
+        // fehlen): nicht still über Opt-in und Freigabe bestellen lassen.
+        if ($this->paymentService->hasEnabledMethods() && $this->paymentService->getMethods() === []) {
+            $this->logger->error('ISP.Lanyard: Bestellung abgewiesen, keine Zahlungsart verfügbar: ' . implode(' ', $this->paymentService->getConfigurationProblems()));
+            $response = new ActionResponse();
+            $response->setContent((string)($this->options['paymentErrorMessage'] ?? ''));
+
+            return $response;
         }
 
         $data = (array)($this->options['data'] ?? []);

@@ -74,10 +74,9 @@ class PaymentService
 
     /**
      * Eingeschaltete Zahlungsarten in der Reihenfolge von "position".
-     * Online-Zahlungsarten, deren Gateway nicht zur Verfügung steht
-     * (nicht konfiguriert, Test-Gateway im Production-Kontext), fallen
-     * weg – ebenso solche ohne gültigen "type". Die liefen sonst
-     * unbemerkt als Offline-Zahlung über Opt-in und Freigabe.
+     * Online-Zahlungsarten ohne verfügbares Gateway fallen weg, ebenso
+     * solche ohne gültigen "type". Was dann fehlt, meldet
+     * getConfigurationProblems().
      *
      * @return array<string, array<string, mixed>>
      */
@@ -88,7 +87,7 @@ class PaymentService
             fn($method): bool => is_array($method)
                 && ($method['enabled'] ?? false) === true
                 && match ($method['type'] ?? null) {
-                    self::TYPE_ONLINE => $this->isGatewayAvailable((string)($method['gateway'] ?? '')),
+                    self::TYPE_ONLINE => $this->resolveGatewayKey($method) !== null,
                     self::TYPE_OFFLINE => true,
                     default => false,
                 }
@@ -97,6 +96,62 @@ class PaymentService
         uasort($methods, static fn(array $a, array $b): int => ($a['position'] ?? 0) <=> ($b['position'] ?? 0));
 
         return $methods;
+    }
+
+    /**
+     * Ob überhaupt Zahlungsarten eingeschaltet sind – auch solche, die
+     * gerade nicht verfügbar sind. Sind welche eingeschaltet, aber keine
+     * verfügbar, darf das Formular nicht still auf Opt-in und Freigabe
+     * zurückfallen.
+     */
+    public function hasEnabledMethods(): bool
+    {
+        foreach ((array)($this->settings['methods'] ?? []) as $method) {
+            if (is_array($method) && ($method['enabled'] ?? false) === true) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Eingeschaltete Zahlungsarten, die nicht angeboten werden können,
+     * als Klartext fürs Backend.
+     *
+     * @return array<int, string>
+     */
+    public function getConfigurationProblems(): array
+    {
+        $problems = [];
+
+        foreach ((array)($this->settings['methods'] ?? []) as $key => $method) {
+            if (!is_array($method) || ($method['enabled'] ?? false) !== true) {
+                continue;
+            }
+
+            $type = $method['type'] ?? null;
+
+            if ($type !== self::TYPE_ONLINE && $type !== self::TYPE_OFFLINE) {
+                $problems[] = sprintf('Zahlungsart „%s“ ist eingeschaltet, hat aber keinen gültigen Typ (online oder offline).', $key);
+                continue;
+            }
+
+            if ($type !== self::TYPE_ONLINE || $this->resolveGatewayKey($method) !== null) {
+                continue;
+            }
+
+            $configured = trim((string)($method['gateway'] ?? ''));
+            $candidates = $this->findConfiguredGatewayKeys();
+
+            $problems[] = match (true) {
+                $configured !== '' => sprintf('Zahlungsart „%s“: Gateway „%s“ ist nicht verfügbar – Zugangsdaten fehlen oder sind unvollständig.', $key, $configured),
+                $candidates === [] => sprintf('Zahlungsart „%s“: Kein Zahlungsanbieter hat vollständige Zugangsdaten.', $key),
+                default => sprintf('Zahlungsart „%s“: Mehrere Zahlungsanbieter haben Zugangsdaten (%s). Einen Zugang entfernen oder „gateway“ festlegen.', $key, implode(', ', $candidates)),
+            };
+        }
+
+        return $problems;
     }
 
     public function isMethodAvailable(string $method): bool
@@ -441,6 +496,47 @@ class PaymentService
         return $gateway;
     }
 
+    /**
+     * Gateway einer Online-Zahlungsart. Mit "gateway" genau dieses,
+     * sonst der eine Anbieter mit vollständigen Zugangsdaten – so
+     * entscheidet das Sitepackage allein über die Zugangsdaten, welcher
+     * Anbieter kassiert. Null, wenn keiner verfügbar ist oder mehrere in
+     * Frage kommen.
+     *
+     * @param array<string, mixed> $method
+     */
+    protected function resolveGatewayKey(array $method): ?string
+    {
+        $configured = trim((string)($method['gateway'] ?? ''));
+
+        if ($configured !== '') {
+            return $this->isGatewayAvailable($configured) ? $configured : null;
+        }
+
+        $candidates = $this->findConfiguredGatewayKeys();
+
+        return count($candidates) === 1 ? $candidates[0] : null;
+    }
+
+    /**
+     * Echte Anbieter mit vollständigen Zugangsdaten. Gateways mit
+     * "automatic: false" (Test-Gateway) kommen nur über "gateway" zum Zug.
+     *
+     * @return array<int, string>
+     */
+    protected function findConfiguredGatewayKeys(): array
+    {
+        $keys = [];
+
+        foreach ((array)($this->settings['gateways'] ?? []) as $key => $gateway) {
+            if (is_array($gateway) && ($gateway['automatic'] ?? true) !== false && $this->isGatewayAvailable((string)$key)) {
+                $keys[] = (string)$key;
+            }
+        }
+
+        return $keys;
+    }
+
     protected function isGatewayAvailable(string $key): bool
     {
         try {
@@ -453,14 +549,13 @@ class PaymentService
     }
 
     /**
-     * Das Gateway, über das die Zahlung lief. Erst beim Start gilt das
-     * der Zahlungsart – und für Bestellungen von vor 2026-12-09, die
-     * es noch nicht gespeichert haben.
+     * Das Gateway, über das die Zahlung lief. Erst beim Start das der
+     * Zahlungsart.
      */
     protected function gatewayKeyFor(Order $order): string
     {
         return $order->getPaymentGateway()
-            ?? (string)($this->settings['methods'][$order->getPaymentMethod()]['gateway'] ?? '');
+            ?? (string)$this->resolveGatewayKey((array)($this->settings['methods'][$order->getPaymentMethod()] ?? []));
     }
 
     protected function gatewayFor(Order $order): ?PaymentGatewayInterface
