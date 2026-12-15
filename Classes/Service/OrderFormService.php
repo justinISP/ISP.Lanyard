@@ -47,8 +47,18 @@ class OrderFormService
         'lastName' => 100,
         'email' => 255,
         'phone' => 255,
+        'street' => 255,
+        'postalCode' => 20,
+        'city' => 100,
+        'country' => 100,
         'message' => 5000,
     ];
+
+    /**
+     * Felder der Rechnungsanschrift. Das Formular zeigt sie, sobald
+     * Rechnungen eingeschaltet sind oder eines davon Pflicht ist.
+     */
+    public const ADDRESS_FIELDS = ['street', 'postalCode', 'city', 'country'];
 
     #[Flow\Inject]
     protected EventRepository $eventRepository;
@@ -76,6 +86,9 @@ class OrderFormService
 
     #[Flow\InjectConfiguration(path: 'spamProtection', package: 'ISP.Lanyard')]
     protected array $spamProtectionSettings = [];
+
+    #[Flow\InjectConfiguration(path: 'invoices', package: 'ISP.Lanyard')]
+    protected array $invoiceSettings = [];
 
     /**
      * Ein Event, das im Formular bestellt werden kann – nur aktive.
@@ -147,6 +160,18 @@ class OrderFormService
     }
 
     /**
+     * Ob das Formular die Rechnungsanschrift abfragt.
+     */
+    public function asksForAddress(): bool
+    {
+        if (($this->invoiceSettings['enabled'] ?? false) === true) {
+            return true;
+        }
+
+        return array_intersect(self::ADDRESS_FIELDS, array_keys($this->getFieldRequirements())) !== [];
+    }
+
+    /**
      * @param array<string, mixed> $data Vom Schema umgewandelte Werte
      * @param array<string, mixed> $rawArguments Unveränderte Formulardaten, für Honeypots
      */
@@ -188,6 +213,10 @@ class OrderFormService
         $order->setLastName((string)$this->stringValue($data, 'lastName'));
         $order->setEmail((string)$this->stringValue($data, 'email'));
         $order->setPhone($this->stringValue($data, 'phone'));
+        $order->setStreet($this->stringValue($data, 'street'));
+        $order->setPostalCode($this->stringValue($data, 'postalCode'));
+        $order->setCity($this->stringValue($data, 'city'));
+        $order->setCountry($this->stringValue($data, 'country'));
         $order->setMessage($this->stringValue($data, 'message'));
         $order->setPrivacyConsent(($data['privacyConsent'] ?? false) === true);
         $order->setLanguage($language);

@@ -8,11 +8,15 @@ use ISP\Lanyard\Domain\Model\EventDay;
 use ISP\Lanyard\Domain\Model\OrderStatus;
 use ISP\Lanyard\Domain\Repository\EventDayRepository;
 use ISP\Lanyard\Domain\Repository\EventRepository;
+use ISP\Lanyard\Domain\Repository\InvoiceRepository;
 use ISP\Lanyard\Domain\Repository\OrderRepository;
 use ISP\Lanyard\Domain\Repository\TicketRepository;
 use ISP\Lanyard\Domain\Service\CapacityService;
+use ISP\Lanyard\Domain\Service\InvoiceService;
 use ISP\Lanyard\Domain\Service\OrderService;
 use ISP\Lanyard\Payment\PaymentService;
+use ISP\Lanyard\Service\InvoicePdfService;
+use ISP\Lanyard\Service\MailService;
 use ISP\Lanyard\Service\TicketPdfService;
 use Neos\Flow\Annotations as Flow;
 use Neos\Flow\Cli\CommandController;
@@ -33,6 +37,18 @@ class LanyardCommandController extends CommandController
 
     #[Flow\Inject]
     protected OrderService $orderService;
+
+    #[Flow\Inject]
+    protected InvoiceService $invoiceService;
+
+    #[Flow\Inject]
+    protected InvoiceRepository $invoiceRepository;
+
+    #[Flow\Inject]
+    protected InvoicePdfService $invoicePdfService;
+
+    #[Flow\Inject]
+    protected MailService $mailService;
 
     #[Flow\Inject]
     protected CapacityService $capacityService;
@@ -233,5 +249,80 @@ class LanyardCommandController extends CommandController
         }
 
         $this->outputLine('Fertig nach %.1f s.', [microtime(true) - $started]);
+    }
+
+    /**
+     * Stellt fällige Rechnungen nachträglich aus
+     *
+     * Für Bestellungen, die bezahlt (bzw. bei Ausstellung mit der
+     * Freigabe: freigegeben) wurden, bevor Rechnungen eingeschaltet
+     * waren. Ohne --send geht keine Mail raus.
+     *
+     * @param bool $dryRun Nur anzeigen, nichts ausstellen
+     * @param bool $send Die Rechnung per Mail an den Besteller schicken
+     */
+    public function issueInvoicesCommand(bool $dryRun = false, bool $send = false): void
+    {
+        if (!$this->invoiceService->isReady()) {
+            $this->outputLine('Rechnungen sind aus oder unvollständig eingestellt:');
+            foreach ($this->invoiceService->getConfigurationProblems() as $problem) {
+                $this->outputLine('  %s', [$problem]);
+            }
+            $this->quit(1);
+        }
+
+        $issued = 0;
+
+        foreach ([OrderStatus::CONFIRMED, OrderStatus::PAID] as $status) {
+            foreach ($this->orderRepository->findByStatus($status) as $order) {
+                if (!$this->invoiceService->isDue($order) || $this->invoiceService->findCurrentInvoice($order) !== null || $order->getTotalAmount() === 0) {
+                    continue;
+                }
+
+                if ($dryRun) {
+                    $this->outputLine('%s  %s', [$order->getBookingNumber(), $status]);
+                    $issued++;
+                    continue;
+                }
+
+                $invoice = $this->orderService->issueInvoice($order);
+
+                if ($invoice === null) {
+                    continue;
+                }
+
+                $this->outputLine('%s  %s  %s', [$order->getBookingNumber(), $status, $invoice->getNumber()]);
+
+                if ($send) {
+                    $this->mailService->sendInvoice($order, $invoice);
+                }
+
+                $issued++;
+            }
+        }
+
+        $this->outputLine('%d Rechnung(en)%s.', [$issued, $dryRun ? ' (Probelauf)' : '']);
+    }
+
+    /**
+     * Schreibt das PDF einer Rechnung in ein Verzeichnis
+     *
+     * Zum Prüfen der Gestaltung, ohne eine Mail auszulösen.
+     *
+     * @param string $number Rechnungsnummer
+     * @param string $directory Zielverzeichnis, z. B. /tmp
+     */
+    public function invoicePdfCommand(string $number, string $directory): void
+    {
+        $invoice = $this->invoiceRepository->findOneByNumber($number);
+
+        if ($invoice === null) {
+            $this->outputLine('Rechnung %s nicht gefunden.', [$number]);
+            $this->quit(1);
+        }
+
+        [$filename, $pdf] = $this->invoicePdfService->render($invoice);
+        file_put_contents(rtrim($directory, '/') . '/' . $filename, $pdf);
+        $this->outputLine('%s', [$filename]);
     }
 }

@@ -5,9 +5,11 @@ namespace ISP\Lanyard\Service;
 
 use ISP\Lanyard\Domain\Exception\LanyardException;
 use ISP\Lanyard\Domain\Model\EventDay;
+use ISP\Lanyard\Domain\Model\Invoice;
 use ISP\Lanyard\Domain\Model\Order;
 use ISP\Lanyard\Domain\Model\OrderStatus;
 use ISP\Lanyard\Domain\Model\PaymentStatus;
+use ISP\Lanyard\Domain\Service\InvoiceService;
 use ISP\Lanyard\Payment\PaymentService;
 use Neos\Flow\Annotations as Flow;
 use Neos\Flow\Http\BaseUriProvider;
@@ -37,6 +39,7 @@ class MailService
     public const TEMPLATE_CANCELLED = 'cancelled';
     public const TEMPLATE_NOTIFICATION = 'notification';
     public const TEMPLATE_PAID = 'paid';
+    public const TEMPLATE_INVOICE = 'invoice';
 
     #[Flow\Inject]
     protected MailerService $mailerService;
@@ -63,6 +66,15 @@ class MailService
 
     #[Flow\InjectConfiguration(path: 'tickets.pdf.attachTo', package: 'ISP.Lanyard')]
     protected array $attachTicketsTo = [];
+
+    #[Flow\Inject]
+    protected InvoiceService $invoiceService;
+
+    #[Flow\Inject]
+    protected InvoicePdfService $invoicePdfService;
+
+    #[Flow\InjectConfiguration(path: 'invoices.pdf.attachTo', package: 'ISP.Lanyard')]
+    protected array $attachInvoicesTo = [];
 
     #[Flow\InjectConfiguration(path: 'mail', package: 'ISP.Lanyard')]
     protected array $mailSettings = [];
@@ -110,6 +122,18 @@ class MailService
     public function sendPaid(Order $order): void
     {
         $this->sendToOrderer(self::TEMPLATE_PAID, $order);
+    }
+
+    /**
+     * Eine Rechnung einzeln, z. B. "Rechnung erneut senden" im Backend.
+     */
+    public function sendInvoice(Order $order, Invoice $invoice): void
+    {
+        $this->sendToOrderer(self::TEMPLATE_INVOICE, $order, [
+            'invoice' => $invoice,
+            'invoiceNumber' => $invoice->getNumber(),
+            'isCancellation' => $invoice->isCancellation(),
+        ]);
     }
 
     /**
@@ -191,6 +215,10 @@ class MailService
             $this->attachTickets($email, $order);
         }
 
+        if (in_array($templateName, $this->attachInvoicesTo, true)) {
+            $this->attachInvoice($email, $order, $templateName, $variables['invoice'] ?? null);
+        }
+
         $replyTo = (string)($this->mailSettings['replyToAddress'] ?? '');
 
         if ($replyTo !== '') {
@@ -226,6 +254,37 @@ class MailService
         } catch (\Throwable $exception) {
             $this->logger->error(sprintf(
                 'ISP.Lanyard: Ticket-PDF für Bestellung %s konnte nicht erzeugt werden: %s',
+                $order->getBookingNumber() ?? '-',
+                $exception->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * Hängt die passende Rechnung an: an "invoice" die übergebene, an
+     * "cancelled" die Stornorechnung, sonst die gültige Rechnung. Ohne
+     * Rechnung kein Anhang. Scheitert das PDF, geht die Mail ohne
+     * Anhang raus – im Backend lässt sich die Rechnung erneut senden.
+     */
+    protected function attachInvoice(Email $email, Order $order, string $templateName, mixed $invoice): void
+    {
+        if (!$invoice instanceof Invoice) {
+            $invoice = $templateName === self::TEMPLATE_CANCELLED
+                ? $this->invoiceService->findLatestCancellation($order)
+                : $this->invoiceService->findCurrentInvoice($order);
+        }
+
+        if ($invoice === null) {
+            return;
+        }
+
+        try {
+            [$filename, $pdf] = $this->invoicePdfService->render($invoice);
+            $email->attach($pdf, $filename, 'application/pdf');
+        } catch (\Throwable $exception) {
+            $this->logger->error(sprintf(
+                'ISP.Lanyard: Rechnungs-PDF %s für Bestellung %s konnte nicht erzeugt werden: %s',
+                $invoice->getNumber(),
                 $order->getBookingNumber() ?? '-',
                 $exception->getMessage()
             ));
@@ -278,6 +337,9 @@ class MailService
             'isOnlinePayment' => $this->paymentService->isOnline($order->getPaymentMethod()),
             'isPaid' => $order->getStatus() === OrderStatus::PAID,
             'isRefunded' => $order->getPaymentStatus() === PaymentStatus::REFUNDED,
+            // Für einen Hinweis "Rechnung anbei"; angehängt nach invoices.pdf.attachTo
+            'invoiceNumber' => $this->invoiceService->findCurrentInvoice($order)?->getNumber(),
+            'cancellationNumber' => $this->invoiceService->findLatestCancellation($order)?->getNumber(),
         ];
     }
 

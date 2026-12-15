@@ -168,6 +168,26 @@
                 <source>Ticket</source>
                 <target>Ticket</target>
             </trans-unit>
+            <trans-unit id="address" xml:space="preserve">
+                <source>Rechnungsanschrift</source>
+                <target>Billing address</target>
+            </trans-unit>
+            <trans-unit id="address.street" xml:space="preserve">
+                <source>Straße und Hausnummer</source>
+                <target>Street and number</target>
+            </trans-unit>
+            <trans-unit id="address.postalCode" xml:space="preserve">
+                <source>PLZ</source>
+                <target>Postcode</target>
+            </trans-unit>
+            <trans-unit id="address.city" xml:space="preserve">
+                <source>Ort</source>
+                <target>City</target>
+            </trans-unit>
+            <trans-unit id="address.country" xml:space="preserve">
+                <source>Land (falls nicht Deutschland)</source>
+                <target>Country (if not Germany)</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

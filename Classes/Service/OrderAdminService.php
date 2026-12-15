@@ -34,6 +34,10 @@ class OrderAdminService
         'lastName' => [100, 'Nachname'],
         'email' => [255, 'E-Mail'],
         'phone' => [255, 'Telefon'],
+        'street' => [255, 'Straße'],
+        'postalCode' => [20, 'PLZ'],
+        'city' => [100, 'Ort'],
+        'country' => [100, 'Land'],
         'message' => [5000, 'Nachricht'],
         'internalNote' => [5000, 'Interne Notiz'],
     ];
@@ -55,6 +59,10 @@ class OrderAdminService
             'lastName' => $order->getLastName(),
             'email' => $order->getEmail(),
             'phone' => (string)$order->getPhone(),
+            'street' => (string)$order->getStreet(),
+            'postalCode' => (string)$order->getPostalCode(),
+            'city' => (string)$order->getCity(),
+            'country' => (string)$order->getCountry(),
             'message' => (string)$order->getMessage(),
             'internalNote' => (string)$order->getInternalNote(),
             'language' => $order->getLanguage(),
@@ -120,6 +128,10 @@ class OrderAdminService
         $order->setLastName($this->text($input, 'lastName'));
         $order->setEmail($this->text($input, 'email'));
         $order->setPhone($this->nullable($input, 'phone'));
+        $order->setStreet($this->nullable($input, 'street'));
+        $order->setPostalCode($this->nullable($input, 'postalCode'));
+        $order->setCity($this->nullable($input, 'city'));
+        $order->setCountry($this->nullable($input, 'country'));
         $order->setMessage($this->nullable($input, 'message'));
         $order->setInternalNote($this->nullable($input, 'internalNote'));
         $order->setLanguage($this->text($input, 'language'));

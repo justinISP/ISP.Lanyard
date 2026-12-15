@@ -1,0 +1,166 @@
+{namespace f=Neos\FluidAdaptor\ViewHelpers}
+<f:comment>
+    Rechnungs-PDF, ungestaltet. Das Sitepackage ersetzt dieses Template
+    über ISP.Lanyard.invoices.pdf.template.
+
+    Gerendert mit dompdf: kein Flexbox, kein Grid, nichts aus dem Netz.
+    Layout über Tabellen. Bilder und Schriften als data-URI
+    ({namespace lanyard=ISP\Lanyard\ViewHelpers}, lanyard:dataUri).
+
+    Variablen, alle fertig formatiert:
+    language, number, isCancellation, cancelledNumber, cancelledIssuedAt,
+    issuedAt, bookingNumber, orderDate, eventTitle, servicePeriod,
+    seller (name, address[], taxNumber, vatId, email, phone, website,
+    bank.accountHolder/iban/bic/bankName, footer[]),
+    recipient (organisation, name, addressLines[], email),
+    items (title, days, quantity, unitPrice, total),
+    totalGross, totalNet, totalTax, hasTax, taxRate, taxNote,
+    paymentMethod, isPaid, paymentDate, dueDate.
+</f:comment>
+<!DOCTYPE html>
+<html lang="{language}">
+<head>
+    <meta charset="utf-8">
+    <title>{number}</title>
+    <style>
+        @page { margin: 20mm 20mm 30mm; }
+        body { font-family: "DejaVu Sans", sans-serif; font-size: 9.5pt; color: #000; }
+        table { width: 100%; border-collapse: collapse; }
+        td, th { vertical-align: top; text-align: left; }
+        .head td { padding: 0; }
+        .sender { font-size: 7.5pt; color: #555; padding-bottom: 2mm; }
+        .meta td { padding: 0.6mm 0; }
+        .meta .label { color: #555; padding-right: 4mm; }
+        h1 { margin: 14mm 0 2mm; font-size: 16pt; }
+        .reference { margin: 0 0 6mm; color: #555; }
+        .items th { padding: 2mm 1.5mm; border-bottom: 0.3mm solid #000; font-weight: bold; }
+        .items td { padding: 2mm 1.5mm; border-bottom: 0.2mm solid #bbb; }
+        .items .num { text-align: right; white-space: nowrap; }
+        .days { color: #555; font-size: 8.5pt; }
+        .totals { width: 80mm; margin: 4mm 0 0 auto; }
+        .totals td { padding: 1mm 1.5mm; }
+        .totals .num { text-align: right; white-space: nowrap; }
+        .totals .grand td { border-top: 0.3mm solid #000; font-weight: bold; }
+        .notes { margin-top: 8mm; }
+        .notes p { margin: 0 0 2mm; }
+        .footer { position: fixed; left: 0; right: 0; bottom: -20mm; font-size: 7pt; color: #555; }
+        .footer td { padding-right: 4mm; }
+    </style>
+</head>
+<body>
+
+<div class="footer">
+    <table>
+        <tr>
+            <td>
+                {seller.name}<br>
+                <f:for each="{seller.address}" as="line">{line}<br></f:for>
+            </td>
+            <td>
+                <f:if condition="{seller.taxNumber}"><f:translate id="taxNumber" package="ISP.Lanyard" source="Invoices" locale="{language}">Steuernummer</f:translate>: {seller.taxNumber}<br></f:if>
+                <f:if condition="{seller.vatId}"><f:translate id="vatId" package="ISP.Lanyard" source="Invoices" locale="{language}">USt-IdNr.</f:translate>: {seller.vatId}<br></f:if>
+                <f:for each="{seller.footer}" as="line">{line}<br></f:for>
+            </td>
+            <td>
+                <f:if condition="{seller.bank.iban}">
+                    <f:translate id="bank" package="ISP.Lanyard" source="Invoices" locale="{language}">Bankverbindung</f:translate><br>
+                    <f:if condition="{seller.bank.accountHolder}">{seller.bank.accountHolder}<br></f:if>
+                    IBAN {seller.bank.iban}<br>
+                    <f:if condition="{seller.bank.bic}">BIC {seller.bank.bic}<br></f:if>
+                    <f:if condition="{seller.bank.bankName}">{seller.bank.bankName}</f:if>
+                </f:if>
+            </td>
+        </tr>
+    </table>
+</div>
+
+<table class="head">
+    <tr>
+        <td style="width: 60%;">
+            <div class="sender">{seller.name}<f:for each="{seller.address}" as="line"> · {line}</f:for></div>
+            <f:if condition="{recipient.organisation}">{recipient.organisation}<br></f:if>
+            {recipient.name}<br>
+            <f:for each="{recipient.addressLines}" as="line">{line}<br></f:for>
+        </td>
+        <td style="width: 40%;">
+            <table class="meta">
+                <tr><td class="label"><f:translate id="number" package="ISP.Lanyard" source="Invoices" locale="{language}">Rechnungsnummer</f:translate></td><td>{number}</td></tr>
+                <tr><td class="label"><f:translate id="issuedAt" package="ISP.Lanyard" source="Invoices" locale="{language}">Rechnungsdatum</f:translate></td><td>{issuedAt}</td></tr>
+                <tr><td class="label"><f:translate id="servicePeriod" package="ISP.Lanyard" source="Invoices" locale="{language}">Leistungsdatum</f:translate></td><td>{servicePeriod}</td></tr>
+                <tr><td class="label"><f:translate id="bookingNumber" package="ISP.Lanyard" source="Invoices" locale="{language}">Buchungsnummer</f:translate></td><td>{bookingNumber}</td></tr>
+                <tr><td class="label"><f:translate id="orderDate" package="ISP.Lanyard" source="Invoices" locale="{language}">Bestelldatum</f:translate></td><td>{orderDate}</td></tr>
+            </table>
+        </td>
+    </tr>
+</table>
+
+<f:if condition="{isCancellation}">
+    <f:then>
+        <h1><f:translate id="cancellation" package="ISP.Lanyard" source="Invoices" locale="{language}">Stornorechnung</f:translate> {number}</h1>
+        <p class="reference"><f:translate id="cancellation.reference" package="ISP.Lanyard" source="Invoices" locale="{language}" arguments="{0: cancelledNumber, 1: cancelledIssuedAt}">Storno zu Rechnung {cancelledNumber} vom {cancelledIssuedAt}</f:translate></p>
+    </f:then>
+    <f:else>
+        <h1><f:translate id="invoice" package="ISP.Lanyard" source="Invoices" locale="{language}">Rechnung</f:translate> {number}</h1>
+        <p class="reference">{eventTitle}</p>
+    </f:else>
+</f:if>
+
+<table class="items">
+    <thead>
+        <tr>
+            <th><f:translate id="position" package="ISP.Lanyard" source="Invoices" locale="{language}">Position</f:translate></th>
+            <th class="num"><f:translate id="quantity" package="ISP.Lanyard" source="Invoices" locale="{language}">Anzahl</f:translate></th>
+            <th class="num"><f:translate id="unitPrice" package="ISP.Lanyard" source="Invoices" locale="{language}">Einzelpreis</f:translate></th>
+            <th class="num"><f:translate id="total" package="ISP.Lanyard" source="Invoices" locale="{language}">Gesamt</f:translate></th>
+        </tr>
+    </thead>
+    <tbody>
+        <f:for each="{items}" as="item">
+            <tr>
+                <td>{item.title}<f:if condition="{item.days}"><br><span class="days">{item.days}</span></f:if></td>
+                <td class="num">{item.quantity}</td>
+                <td class="num">{item.unitPrice}</td>
+                <td class="num">{item.total}</td>
+            </tr>
+        </f:for>
+    </tbody>
+</table>
+
+<table class="totals">
+    <f:if condition="{hasTax}">
+        <tr>
+            <td><f:translate id="totalNet" package="ISP.Lanyard" source="Invoices" locale="{language}">Nettobetrag</f:translate></td>
+            <td class="num">{totalNet}</td>
+        </tr>
+        <tr>
+            <td><f:translate id="totalTax" package="ISP.Lanyard" source="Invoices" locale="{language}" arguments="{0: taxRate}">Umsatzsteuer {taxRate} %</f:translate></td>
+            <td class="num">{totalTax}</td>
+        </tr>
+    </f:if>
+    <tr class="grand">
+        <td><f:translate id="totalGross" package="ISP.Lanyard" source="Invoices" locale="{language}">Rechnungsbetrag</f:translate></td>
+        <td class="num">{totalGross}</td>
+    </tr>
+</table>
+
+<div class="notes">
+    <f:if condition="{taxNote}"><p>{taxNote}</p></f:if>
+    <f:if condition="{isCancellation}">
+        <f:then>
+            <p><f:translate id="refund" package="ISP.Lanyard" source="Invoices" locale="{language}">Der Betrag wird auf dem ursprünglichen Zahlungsweg erstattet, sofern er bereits bezahlt wurde.</f:translate></p>
+        </f:then>
+        <f:else>
+            <f:if condition="{isPaid}">
+                <f:then>
+                    <p><f:translate id="paid" package="ISP.Lanyard" source="Invoices" locale="{language}" arguments="{0: paymentDate, 1: paymentMethod}">Bezahlt am {paymentDate}, Zahlungsart: {paymentMethod}.</f:translate></p>
+                </f:then>
+                <f:else>
+                    <p><f:translate id="due" package="ISP.Lanyard" source="Invoices" locale="{language}" arguments="{0: dueDate}">Bitte überweisen Sie den Rechnungsbetrag bis zum {dueDate} unter Angabe der Rechnungsnummer.</f:translate></p>
+                </f:else>
+            </f:if>
+        </f:else>
+    </f:if>
+</div>
+
+</body>
+</html>

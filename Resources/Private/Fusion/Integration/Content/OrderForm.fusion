@@ -38,6 +38,10 @@ prototype(ISP.Lanyard:Integration.OrderForm.Renderer) < prototype(Neos.Fusion.Fo
             lastName = ${Form.Schema.string()}
             email = ${Form.Schema.string()}
             phone = ${Form.Schema.string()}
+            street = ${Form.Schema.string()}
+            postalCode = ${Form.Schema.string()}
+            city = ${Form.Schema.string()}
+            country = ${Form.Schema.string()}
             message = ${Form.Schema.string()}
             privacyConsent = ${Form.Schema.boolean()}
             paymentMethod = ${Form.Schema.string()}
@@ -50,6 +54,7 @@ prototype(ISP.Lanyard:Integration.OrderForm.Renderer) < prototype(Neos.Fusion.Fo
             # sonst wären eingegebene Mengen versteckt.
             expandDays = ${form.hasErrors()}
             fieldRequirements = ${ISP.Lanyard.OrderForm.fieldRequirements()}
+            askForAddress = ${ISP.Lanyard.OrderForm.asksForAddress()}
             # Leer: keine Abfrage, Bestellung über Opt-in und Freigabe
             paymentMethods = ${lanyardPaymentMethods}
             honeypotFields = ${Configuration.setting('ISP.Lanyard.spamProtection.honeypotFields')}
@@ -217,6 +222,26 @@ prototype(ISP.Lanyard:Integration.OrderForm.Labels) < prototype(Neos.Fusion:Data
     phone = ISP.Lanyard:Translate {
         id = 'contact.phone'
         fallback = 'Telefon'
+    }
+    address = ISP.Lanyard:Translate {
+        id = 'address'
+        fallback = 'Rechnungsanschrift'
+    }
+    street = ISP.Lanyard:Translate {
+        id = 'address.street'
+        fallback = 'Straße und Hausnummer'
+    }
+    postalCode = ISP.Lanyard:Translate {
+        id = 'address.postalCode'
+        fallback = 'PLZ'
+    }
+    city = ISP.Lanyard:Translate {
+        id = 'address.city'
+        fallback = 'Ort'
+    }
+    country = ISP.Lanyard:Translate {
+        id = 'address.country'
+        fallback = 'Land (falls nicht Deutschland)'
     }
     message = ISP.Lanyard:Translate {
         id = 'contact.message'

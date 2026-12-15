@@ -202,6 +202,14 @@ class OrderFormHelper implements ProtectedContextAwareInterface
     }
 
     /**
+     * Ob das Formular die Rechnungsanschrift abfragt.
+     */
+    public function asksForAddress(): bool
+    {
+        return $this->orderFormService->asksForAddress();
+    }
+
+    /**
      * @return array<string, int>
      */
     public function maxTicketsPerOrder(): array

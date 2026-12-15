@@ -85,6 +85,12 @@
             <trans-unit id="mail.total" xml:space="preserve">
                 <source>Gesamt</source>
             </trans-unit>
+            <trans-unit id="mail.invoice.subject" xml:space="preserve">
+                <source>Ihre Rechnung {0} – {1}</source>
+            </trans-unit>
+            <trans-unit id="mail.invoice.intro" xml:space="preserve">
+                <source>anbei erhalten Sie Ihre Rechnung als PDF.</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

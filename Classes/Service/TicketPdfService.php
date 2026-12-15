@@ -8,8 +8,6 @@ use chillerlan\QRCode\Output\QRMarkupSVG;
 use chillerlan\QRCode\Output\QROutputInterface;
 use chillerlan\QRCode\QRCode;
 use chillerlan\QRCode\QROptions;
-use Dompdf\Dompdf;
-use Dompdf\Options;
 use ISP\Lanyard\Domain\Exception\LanyardException;
 use ISP\Lanyard\Domain\Model\EventDay;
 use ISP\Lanyard\Domain\Model\Order;
@@ -18,7 +16,6 @@ use ISP\Lanyard\Domain\Repository\TicketRepository;
 use ISP\Lanyard\Payment\PaymentService;
 use Neos\Flow\Annotations as Flow;
 use Neos\FluidAdaptor\View\StandaloneView;
-use Neos\Utility\Files;
 
 /**
  * Erzeugt das PDF mit den Tickets einer Bestellung – eine Seite je
@@ -29,9 +26,8 @@ use Neos\Utility\Files;
  * dompdf: HTML und CSS, aber kein Flexbox und kein Grid – Layout über
  * Tabellen oder absolute Positionen.
  *
- * dompdf lädt nichts aus dem Netz. Bilder und Schriften gehören als
- * data-URI ins Template (ViewHelper lanyard:dataUri) oder liegen unter
- * dem Wurzelverzeichnis der Installation.
+ * Zum PDF macht es der PdfRenderer – dort stehen auch die Grenzen von
+ * dompdf.
  */
 #[Flow\Scope('singleton')]
 class TicketPdfService
@@ -47,6 +43,9 @@ class TicketPdfService
 
     #[Flow\Inject]
     protected TicketLogoService $ticketLogoService;
+
+    #[Flow\Inject]
+    protected PdfRenderer $pdfRenderer;
 
     #[Flow\InjectConfiguration(path: 'tickets', package: 'ISP.Lanyard')]
     protected array $settings = [];
@@ -212,26 +211,6 @@ class TicketPdfService
 
     protected function toPdf(string $html): string
     {
-        $fontDirectory = FLOW_PATH_DATA . 'Temporary/Lanyard/Fonts/';
-        Files::createDirectoryRecursively($fontDirectory);
-
-        $options = new Options();
-        $options->setIsRemoteEnabled(false);
-        $options->setChroot([FLOW_PATH_ROOT]);
-        $options->setFontDir($fontDirectory);
-        $options->setFontCache($fontDirectory);
-        $options->setTempDir($fontDirectory);
-        $options->setDefaultFont((string)($this->settings['pdf']['defaultFont'] ?? 'DejaVu Sans'));
-        $options->setDpi(96);
-
-        $dompdf = new Dompdf($options);
-        $dompdf->loadHtml($html, 'UTF-8');
-        $dompdf->setPaper(
-            (string)($this->settings['pdf']['paper'] ?? 'A4'),
-            (string)($this->settings['pdf']['orientation'] ?? 'portrait')
-        );
-        $dompdf->render();
-
-        return (string)$dompdf->output();
+        return $this->pdfRenderer->render($html, (array)($this->settings['pdf'] ?? []));
     }
 }

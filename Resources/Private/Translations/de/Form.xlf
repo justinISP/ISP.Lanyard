@@ -127,6 +127,21 @@
             <trans-unit id="tickets.ticket" xml:space="preserve">
                 <source>Ticket</source>
             </trans-unit>
+            <trans-unit id="address" xml:space="preserve">
+                <source>Rechnungsanschrift</source>
+            </trans-unit>
+            <trans-unit id="address.street" xml:space="preserve">
+                <source>Straße und Hausnummer</source>
+            </trans-unit>
+            <trans-unit id="address.postalCode" xml:space="preserve">
+                <source>PLZ</source>
+            </trans-unit>
+            <trans-unit id="address.city" xml:space="preserve">
+                <source>Ort</source>
+            </trans-unit>
+            <trans-unit id="address.country" xml:space="preserve">
+                <source>Land (falls nicht Deutschland)</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

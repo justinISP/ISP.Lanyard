@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- ISP.Lanyard: Rechnungs-PDF. Überschreibbar im Sitepackage über eine Datei mit product-name="ISP.Lanyard" original="Invoices". -->
+    <file original="Invoices" product-name="ISP.Lanyard" source-language="de" target-language="en" datatype="plaintext">
+        <body>
+            <trans-unit id="invoice" xml:space="preserve">
+                <source>Rechnung</source>
+                <target>Invoice</target>
+            </trans-unit>
+            <trans-unit id="cancellation" xml:space="preserve">
+                <source>Stornorechnung</source>
+                <target>Cancellation invoice</target>
+            </trans-unit>
+            <trans-unit id="cancellation.reference" xml:space="preserve">
+                <source>Storno zu Rechnung {0} vom {1}</source>
+                <target>Cancels invoice {0} of {1}</target>
+            </trans-unit>
+            <trans-unit id="number" xml:space="preserve">
+                <source>Rechnungsnummer</source>
+                <target>Invoice number</target>
+            </trans-unit>
+            <trans-unit id="issuedAt" xml:space="preserve">
+                <source>Rechnungsdatum</source>
+                <target>Invoice date</target>
+            </trans-unit>
+            <trans-unit id="bookingNumber" xml:space="preserve">
+                <source>Buchungsnummer</source>
+                <target>Booking number</target>
+            </trans-unit>
+            <trans-unit id="orderDate" xml:space="preserve">
+                <source>Bestelldatum</source>
+                <target>Order date</target>
+            </trans-unit>
+            <trans-unit id="servicePeriod" xml:space="preserve">
+                <source>Leistungsdatum</source>
+                <target>Date of service</target>
+            </trans-unit>
+            <trans-unit id="event" xml:space="preserve">
+                <source>Veranstaltung</source>
+                <target>Event</target>
+            </trans-unit>
+            <trans-unit id="position" xml:space="preserve">
+                <source>Position</source>
+                <target>Item</target>
+            </trans-unit>
+            <trans-unit id="quantity" xml:space="preserve">
+                <source>Anzahl</source>
+                <target>Quantity</target>
+            </trans-unit>
+            <trans-unit id="unitPrice" xml:space="preserve">
+                <source>Einzelpreis</source>
+                <target>Unit price</target>
+            </trans-unit>
+            <trans-unit id="total" xml:space="preserve">
+                <source>Gesamt</source>
+                <target>Total</target>
+            </trans-unit>
+            <trans-unit id="totalNet" xml:space="preserve">
+                <source>Nettobetrag</source>
+                <target>Net amount</target>
+            </trans-unit>
+            <trans-unit id="totalTax" xml:space="preserve">
+                <source>Umsatzsteuer {0} %</source>
+                <target>VAT {0} %</target>
+            </trans-unit>
+            <trans-unit id="totalGross" xml:space="preserve">
+                <source>Rechnungsbetrag</source>
+                <target>Invoice total</target>
+            </trans-unit>
+            <trans-unit id="pricesIncludeTax" xml:space="preserve">
+                <source>Alle Preise enthalten die gesetzliche Umsatzsteuer.</source>
+                <target>All prices include statutory VAT.</target>
+            </trans-unit>
+            <trans-unit id="paid" xml:space="preserve">
+                <source>Bezahlt am {0}, Zahlungsart: {1}.</source>
+                <target>Paid on {0}, payment method: {1}.</target>
+            </trans-unit>
+            <trans-unit id="due" xml:space="preserve">
+                <source>Bitte überweisen Sie den Rechnungsbetrag bis zum {0} unter Angabe der Rechnungsnummer.</source>
+                <target>Please transfer the invoice total by {0}, quoting the invoice number.</target>
+            </trans-unit>
+            <trans-unit id="refund" xml:space="preserve">
+                <source>Der Betrag wird auf dem ursprünglichen Zahlungsweg erstattet, sofern er bereits bezahlt wurde.</source>
+                <target>If already paid, the amount will be refunded via the original payment method.</target>
+            </trans-unit>
+            <trans-unit id="taxNumber" xml:space="preserve">
+                <source>Steuernummer</source>
+                <target>Tax number</target>
+            </trans-unit>
+            <trans-unit id="vatId" xml:space="preserve">
+                <source>USt-IdNr.</source>
+                <target>VAT ID</target>
+            </trans-unit>
+            <trans-unit id="bank" xml:space="preserve">
+                <source>Bankverbindung</source>
+                <target>Bank details</target>
+            </trans-unit>
+        </body>
+    </file>
+</xliff>

@@ -7,19 +7,23 @@ use ISP\Lanyard\Domain\Exception\CapacityExceededException;
 use ISP\Lanyard\Domain\Exception\InvalidStatusTransitionException;
 use ISP\Lanyard\Domain\Model\Event;
 use ISP\Lanyard\Domain\Model\EventDay;
+use ISP\Lanyard\Domain\Model\Invoice;
 use ISP\Lanyard\Domain\Model\Order;
 use ISP\Lanyard\Domain\Model\OrderStatus;
 use ISP\Lanyard\Domain\Model\PaymentStatus;
 use ISP\Lanyard\Domain\Model\Ticket;
 use ISP\Lanyard\Domain\Repository\EventDayRepository;
 use ISP\Lanyard\Domain\Repository\EventRepository;
+use ISP\Lanyard\Domain\Repository\InvoiceRepository;
 use ISP\Lanyard\Domain\Repository\CheckInRepository;
 use ISP\Lanyard\Domain\Repository\OrderRepository;
 use ISP\Lanyard\Domain\Repository\TicketRepository;
+use ISP\Lanyard\Domain\Service\InvoiceService;
 use ISP\Lanyard\Domain\Service\OrderHistoryService;
 use ISP\Lanyard\Domain\Service\OrderService;
 use ISP\Lanyard\Payment\PaymentException;
 use ISP\Lanyard\Service\CsvWriter;
+use ISP\Lanyard\Service\InvoicePdfService;
 use ISP\Lanyard\Service\MailService;
 use ISP\Lanyard\Service\OrderAdminService;
 use ISP\Lanyard\Service\PriceFormatter;
@@ -94,6 +98,12 @@ class OrderController extends AbstractTicketModuleController
     #[Flow\Inject]
     protected MailService $mailService;
 
+    #[Flow\Inject]
+    protected InvoiceRepository $invoiceRepository;
+
+    #[Flow\Inject]
+    protected InvoicePdfService $invoicePdfService;
+
     #[Flow\InjectConfiguration(path: 'backend.itemsPerPage', package: 'ISP.Lanyard')]
     protected int $itemsPerPage = 25;
 
@@ -164,6 +174,10 @@ class OrderController extends AbstractTicketModuleController
                 $order->getLastName(),
                 $order->getEmail(),
                 $order->getPhone(),
+                $order->getStreet(),
+                $order->getPostalCode(),
+                $order->getCity(),
+                $order->getCountry(),
                 $order->getLanguage(),
                 $this->itemsSummary($order),
                 $order->getTotalQuantity(),
@@ -173,14 +187,15 @@ class OrderController extends AbstractTicketModuleController
                 $this->paymentService->getMethodLabel($order->getPaymentMethod()),
                 $order->getPaymentStatus(),
                 $order->getPaymentReference(),
+                $this->invoiceService->findCurrentInvoice($order)?->getNumber(),
                 $order->getInternalNote(),
             ];
         }
 
         return $this->csvResponse('bestellungen-' . date('Y-m-d') . '.csv', [
             'Buchungsnummer', 'Eingang', 'Status', 'Veranstaltung', 'Art', 'Organisation',
-            'Vorname', 'Nachname', 'E-Mail', 'Telefon', 'Sprache', 'Tickets', 'Anzahl',
-            'Betrag', 'E-Mail bestätigt', 'Bezahlt am', 'Zahlungsart', 'Zahlungsstatus', 'Zahlungsreferenz', 'Interne Notiz',
+            'Vorname', 'Nachname', 'E-Mail', 'Telefon', 'Straße', 'PLZ', 'Ort', 'Land', 'Sprache', 'Tickets', 'Anzahl',
+            'Betrag', 'E-Mail bestätigt', 'Bezahlt am', 'Zahlungsart', 'Zahlungsstatus', 'Zahlungsreferenz', 'Rechnung', 'Interne Notiz',
         ], $rows);
     }
 
@@ -203,8 +218,20 @@ class OrderController extends AbstractTicketModuleController
             );
         }
 
+        $invoices = $this->invoiceRepository->findByOrderInOrder($order);
+        $invoiceToSend = $this->invoiceToSend($order);
+
         $detail += [
             'phone' => $order->getPhone(),
+            'addressLines' => $order->getAddressLines(),
+            'invoices' => array_map(fn(Invoice $invoice): array => [
+                'identifier' => $this->persistenceManager->getIdentifierByObject($invoice),
+                'number' => $invoice->getNumber(),
+                'isCancellation' => $invoice->isCancellation(),
+                'issuedAt' => $this->formatDate($invoice->getIssuedAt()),
+                'total' => $this->priceFormatter->format($invoice->getTotalGross()),
+            ], $invoices),
+            'invoiceToSend' => $invoiceToSend?->getNumber(),
             'message' => $order->getMessage(),
             'internalNote' => $order->getInternalNote(),
             'language' => $order->getLanguage(),
@@ -241,6 +268,7 @@ class OrderController extends AbstractTicketModuleController
                 'markPaid' => !$online && OrderStatus::canTransition($order->getStatus(), OrderStatus::PAID),
                 'syncPayment' => $online && $order->getPaymentReference() !== null && $order->getStatus() === OrderStatus::PENDING_PAYMENT,
                 'resendTickets' => $order->getStatus() === OrderStatus::PAID && $validTickets !== [],
+                'resendInvoice' => $invoiceToSend !== null,
             ],
         ];
 
@@ -437,6 +465,39 @@ class OrderController extends AbstractTicketModuleController
         }
 
         $this->redirect('show', null, null, ['order' => $order]);
+    }
+
+    /**
+     * Schickt die gültige Rechnung noch einmal, bei einer stornierten
+     * Bestellung die Stornorechnung.
+     */
+    public function resendInvoiceAction(Order $order): void
+    {
+        $this->assertGranted(self::PRIVILEGE_MANAGE_ORDERS);
+
+        $invoice = $this->invoiceToSend($order);
+
+        if ($invoice === null) {
+            $this->addFlashMessage('Für diese Bestellung gibt es keine Rechnung.', '', Message::SEVERITY_ERROR);
+        } else {
+            $this->mailService->sendInvoice($order, $invoice);
+            $this->addFlashMessage(sprintf('Die Rechnung %s ist erneut an %s gesendet.', $invoice->getNumber(), $order->getEmail()));
+        }
+
+        $this->redirect('show', null, null, ['order' => $order]);
+    }
+
+    /**
+     * Rechnungs-PDF zum Herunterladen, aus dem eingefrorenen Inhalt.
+     */
+    public function downloadInvoiceAction(Invoice $invoice): string
+    {
+        [$filename, $pdf] = $this->invoicePdfService->render($invoice);
+
+        $this->response->setContentType('application/pdf');
+        $this->response->setHttpHeader('Content-Disposition', sprintf('attachment; filename="%s"', $filename));
+
+        return $pdf;
     }
 
     /**
@@ -812,6 +873,12 @@ class OrderController extends AbstractTicketModuleController
         $label = $day->getEvent()->getTitle() . ' – ' . $day->getDate()->format('d.m.Y');
 
         return $day->getTitle() !== null ? $label . ' (' . $day->getTitle() . ')' : $label;
+    }
+
+    protected function invoiceToSend(Order $order): ?Invoice
+    {
+        return $this->invoiceService->findCurrentInvoice($order)
+            ?? ($order->getStatus() === OrderStatus::CANCELLED ? $this->invoiceService->findLatestCancellation($order) : null);
     }
 
     protected function formatDate(?\DateTimeInterface $date): ?string

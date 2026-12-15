@@ -112,6 +112,14 @@
                 <source>Gesamt</source>
                 <target>Total</target>
             </trans-unit>
+            <trans-unit id="mail.invoice.subject" xml:space="preserve">
+                <source>Ihre Rechnung {0} – {1}</source>
+                <target>Your invoice {0} – {1}</target>
+            </trans-unit>
+            <trans-unit id="mail.invoice.intro" xml:space="preserve">
+                <source>anbei erhalten Sie Ihre Rechnung als PDF.</source>
+                <target>please find your invoice attached as a PDF.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

@@ -25,6 +25,8 @@ prototype(ISP.Lanyard:Presentation.OrderForm) < prototype(Neos.Fusion:Component)
     # Aus ISP.Lanyard.OrderForm.paymentMethods(): [{value, label,
     # description, online}]. Leer: keine Abfrage.
     paymentMethods = ${[]}
+    # Rechnungsanschrift abfragen (Rechnungen an oder Felder Pflicht)
+    askForAddress = false
 
     honeypotFields = ${[]}
     privacyUri = null
@@ -52,6 +54,16 @@ prototype(ISP.Lanyard:Presentation.OrderForm) < prototype(Neos.Fusion:Component)
 
         .lanyardOrderFormField label {
             display: block;
+        }
+
+        .lanyardOrderFormAddress {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .lanyardOrderFormSubheading {
+            margin: 0.5rem 0 0;
+            font-weight: bold;
         }
 
         .lanyardOrderFormField--choice label {
@@ -159,6 +171,13 @@ prototype(ISP.Lanyard:Presentation.OrderForm) < prototype(Neos.Fusion:Component)
             <ISP.Lanyard:Presentation.OrderForm.TextField name="lastName" label={props.labels.lastName} requirement={props.fieldRequirements.lastName} labels={props.labels} autocomplete="family-name" />
             <ISP.Lanyard:Presentation.OrderForm.TextField name="email" type="email" label={props.labels.email} requirement={props.fieldRequirements.email} labels={props.labels} autocomplete="email" />
             <ISP.Lanyard:Presentation.OrderForm.TextField name="phone" type="tel" label={props.labels.phone} requirement={props.fieldRequirements.phone} labels={props.labels} autocomplete="tel" />
+            <div @if.askForAddress={props.askForAddress} class="lanyardOrderFormAddress">
+                <p class="lanyardOrderFormSubheading">{props.labels.address}</p>
+                <ISP.Lanyard:Presentation.OrderForm.TextField name="street" label={props.labels.street} requirement={props.fieldRequirements.street} labels={props.labels} autocomplete="street-address" />
+                <ISP.Lanyard:Presentation.OrderForm.TextField name="postalCode" label={props.labels.postalCode} requirement={props.fieldRequirements.postalCode} labels={props.labels} autocomplete="postal-code" />
+                <ISP.Lanyard:Presentation.OrderForm.TextField name="city" label={props.labels.city} requirement={props.fieldRequirements.city} labels={props.labels} autocomplete="address-level2" />
+                <ISP.Lanyard:Presentation.OrderForm.TextField name="country" label={props.labels.country} requirement={props.fieldRequirements.country} labels={props.labels} autocomplete="country-name" />
+            </div>
             <ISP.Lanyard:Presentation.OrderForm.TextField name="message" multiline={true} label={props.labels.message} requirement={props.fieldRequirements.message} labels={props.labels} />
 
             <Neos.Fusion.Form:FieldContainer field.name="privacyConsent" class="lanyardOrderFormField lanyardOrderFormField--choice">

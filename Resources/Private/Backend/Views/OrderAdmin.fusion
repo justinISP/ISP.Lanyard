@@ -34,6 +34,10 @@ prototype(ISP.Lanyard:Backend.Presentation.OrderContactFields) < prototype(Neos.
         <ISP.Lanyard:Backend.Field name="lastName" label="Nachname" required={true} value={props.values.lastName} error={props.errors.lastName} />
         <ISP.Lanyard:Backend.Field name="email" label="E-Mail" required={true} value={props.values.email} error={props.errors.email} />
         <ISP.Lanyard:Backend.Field name="phone" label="Telefon" value={props.values.phone} error={props.errors.phone} />
+        <ISP.Lanyard:Backend.Field name="street" label="Straße und Hausnummer" help="Rechnungsanschrift. Ändert keine schon ausgestellte Rechnung." value={props.values.street} error={props.errors.street} />
+        <ISP.Lanyard:Backend.Field name="postalCode" label="PLZ" value={props.values.postalCode} error={props.errors.postalCode} />
+        <ISP.Lanyard:Backend.Field name="city" label="Ort" value={props.values.city} error={props.errors.city} />
+        <ISP.Lanyard:Backend.Field name="country" label="Land" help="Leer für Deutschland." value={props.values.country} error={props.errors.country} />
         <ISP.Lanyard:Backend.Field name="message" type="textarea" label="Nachricht des Bestellers" value={props.values.message} error={props.errors.message} />
         <ISP.Lanyard:Backend.Field name="internalNote" type="textarea" label="Interne Notiz" help="Nur im Backend sichtbar." value={props.values.internalNote} error={props.errors.internalNote} />
     `

@@ -203,6 +203,79 @@ ISP:
         maximumWidth: 600
         maximumHeight: 240
 
+    # Rechnungen, eine je Bestellung, dazu eine Stornorechnung beim
+    # Storno. Alles Konkrete setzt das Sitepackage. Fehlt etwas
+    # Pflichtiges (Rechnungssteller, Steuersatz), stellt Lanyard keine
+    # Rechnung aus und das Backend nennt den Grund.
+    invoices:
+      enabled: false
+
+      # Wann die Rechnung entsteht: 'paid' (mit der Zahlung) oder
+      # 'confirmed' (mit der Freigabe, z. B. für Vorkasse – der Besteller
+      # braucht die Rechnung zum Überweisen). Je Zahlungsart
+      # abweichend, Schlüssel aus payment.methods.
+      issueOn:
+        default: 'paid'
+        paymentMethods: {}
+
+      # Bestellungen über 0,00 € (nur Freikarten) bekommen keine Rechnung.
+      skipZeroAmount: true
+
+      # Rechnungsnummer: Präfix + fortlaufende Zahl, ohne Lücken.
+      # Jedes Präfix zählt für sich – ein neues Präfix (z. B. je Jahr)
+      # beginnt bei "start". Stornorechnungen zählen im selben Kreis.
+      number:
+        prefix: ''
+        padding: 5
+        start: 1
+
+      # Rechnungssteller. name ist Pflicht, dazu taxNumber oder vatId.
+      seller:
+        name: ''
+        # Anschrift, eine Zeile je Eintrag
+        address: []
+        taxNumber: ''
+        vatId: ''
+        email: ''
+        phone: ''
+        website: ''
+        # Bankverbindung, z. B. für Vorkasse
+        bank:
+          accountHolder: ''
+          iban: ''
+          bic: ''
+          bankName: ''
+        # Weitere Pflichtangaben für den Fuß, z. B. Vereinsregister,
+        # Vorstand – eine Zeile je Eintrag
+        footer: []
+
+      # Umsatzsteuer. Preise sind Bruttopreise. rate in Prozent (19, 7,
+      # 0). Pflicht – ohne Steuersatz keine Rechnung. Bei 0 (z. B.
+      # Kleinunternehmer oder steuerbefreit) gehört der Grund in note.
+      tax:
+        rate: ~
+        # Hinweis auf der Rechnung, z. B. "Gemäß § 19 UStG wird keine
+        # Umsatzsteuer berechnet."
+        note:
+          de: ''
+          en: ''
+
+      # Zahlungsziel in Tagen für noch nicht bezahlte Rechnungen
+      paymentTermDays: 14
+
+      pdf:
+        # Fluid-Template, das Sitepackage ersetzt es
+        template: 'resource://ISP.Lanyard/Private/Invoices/Invoice.html'
+        # {number}: Rechnungsnummer, {bookingNumber}
+        filename: 'Rechnung-{number}.pdf'
+        cancellationFilename: 'Stornorechnung-{number}.pdf'
+        paper: 'A4'
+        orientation: 'portrait'
+        defaultFont: 'DejaVu Sans'
+        # Mails (Schlüssel aus mail.templates), an die die Rechnung
+        # angehängt wird. An "cancelled" hängt die Stornorechnung.
+        attachTo: ['confirmed', 'paid', 'cancelled', 'invoice']
+
     # Schnittstelle der Scan-App (/lanyard/api/v1/)
     scanner:
       # Erscheint in GET /info, z. B. 'Sportkegel-WM 2027'
@@ -235,6 +308,8 @@ ISP:
         cancelled: 'resource://ISP.Lanyard/Private/Mail/Cancelled.html'
         notification: 'resource://ISP.Lanyard/Private/Mail/Notification.html'
         paid: 'resource://ISP.Lanyard/Private/Mail/Paid.html'
+        # Rechnung einzeln, z. B. "Rechnung erneut senden" im Backend
+        invoice: 'resource://ISP.Lanyard/Private/Mail/Invoice.html'
 
     backend:
       # Einträge pro Seite in den Listen des Backend-Moduls.

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace ISP\Lanyard\Controller\Module\Management;
 
+use ISP\Lanyard\Domain\Service\InvoiceService;
 use ISP\Lanyard\Payment\PaymentService;
 use Neos\Error\Messages\Warning;
 use Neos\Flow\Annotations as Flow;
@@ -45,6 +46,9 @@ abstract class AbstractTicketModuleController extends AbstractModuleController
     #[Flow\Inject]
     protected PaymentService $paymentService;
 
+    #[Flow\Inject]
+    protected InvoiceService $invoiceService;
+
     #[Flow\InjectConfiguration(path: 'backend.fusionPathPatterns', package: 'ISP.Lanyard')]
     protected array $fusionPathPatterns = [];
 
@@ -72,10 +76,14 @@ abstract class AbstractTicketModuleController extends AbstractModuleController
                 'setup' => $can['manageSetup'] ? $this->moduleUri(self::MODULE_SETUP, 'index') : null,
                 'scanner' => $can['manageScanners'] ? $this->moduleUri(self::MODULE_SCANNER, 'index') : null,
             ],
-            // Fehlkonfigurierte Zahlungsarten auf jeder Seite: Das Formular
-            // nimmt dann keine Bestellungen an.
+            // Fehlkonfigurierte Zahlungsarten und Rechnungen auf jeder Seite:
+            // Das Formular nimmt dann keine Bestellungen an bzw. es
+            // entstehen keine Rechnungen.
             'flashMessages' => array_merge(
                 array_map(static fn(string $problem): Warning => new Warning($problem), $this->paymentService->getConfigurationProblems()),
+                $this->invoiceService->getConfigurationProblems() !== []
+                    ? [new Warning(implode(' ', $this->invoiceService->getConfigurationProblems()))]
+                    : [],
                 $this->controllerContext->getFlashMessageContainer()->getMessagesAndFlush()
             ),
         ]);

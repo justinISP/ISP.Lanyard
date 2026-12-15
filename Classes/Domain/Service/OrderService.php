@@ -6,6 +6,7 @@ namespace ISP\Lanyard\Domain\Service;
 use Doctrine\ORM\EntityManagerInterface;
 use ISP\Lanyard\Domain\Exception\CapacityExceededException;
 use ISP\Lanyard\Domain\Exception\InvalidStatusTransitionException;
+use ISP\Lanyard\Domain\Model\Invoice;
 use ISP\Lanyard\Domain\Model\Order;
 use ISP\Lanyard\Domain\Model\OrderLogEntry;
 use ISP\Lanyard\Domain\Model\OrderStatus;
@@ -50,6 +51,9 @@ class OrderService
 
     #[Flow\Inject]
     protected TicketService $ticketService;
+
+    #[Flow\Inject]
+    protected InvoiceService $invoiceService;
 
     #[Flow\InjectConfiguration(path: 'optIn.lifetime', package: 'ISP.Lanyard')]
     protected string $optInLifetime = 'PT24H';
@@ -186,6 +190,8 @@ class OrderService
             $order->setStatus(OrderStatus::CONFIRMED);
             $order->touch();
             $this->orderRepository->update($order);
+            // Nur wo invoices.issueOn die Freigabe vorsieht, z. B. Vorkasse
+            $this->invoiceService->issueFor($order, InvoiceService::TRIGGER_CONFIRMED);
             $this->orderHistoryService->record($order, OrderLogEntry::ACTION_APPROVED);
         });
 
@@ -238,6 +244,7 @@ class OrderService
             $order->touch();
             $this->orderRepository->update($order);
             $this->ticketService->cancel($order);
+            $this->invoiceService->cancel($order);
             $this->orderHistoryService->record($order, OrderLogEntry::ACTION_CANCELLED, $reason);
         });
 
@@ -270,6 +277,7 @@ class OrderService
             $this->orderRepository->update($order);
             // Tickets gibt es erst mit der Zahlung, bei jeder Zahlungsart
             $this->ticketService->issue($order);
+            $this->invoiceService->issueFor($order, InvoiceService::TRIGGER_PAID);
             $this->orderHistoryService->record($order, OrderLogEntry::ACTION_PAID, $method ?? $order->getPaymentMethod(), $actorType);
         });
 
@@ -296,6 +304,26 @@ class OrderService
         });
 
         return $count;
+    }
+
+    /**
+     * Stellt die fällige Rechnung nachträglich aus, z. B. für
+     * Bestellungen von vor Einführung der Rechnungen. Sonst passiert das
+     * mit approve() bzw. markAsPaid().
+     */
+    public function issueInvoice(Order $order): ?Invoice
+    {
+        if (!$this->invoiceService->isDue($order)) {
+            return null;
+        }
+
+        $invoice = null;
+
+        $this->transactional(function () use ($order, &$invoice): void {
+            $invoice = $this->invoiceService->issueFor($order, InvoiceService::TRIGGER_PAID);
+        });
+
+        return $invoice;
     }
 
     /**
@@ -407,6 +435,11 @@ class OrderService
             $this->capacityService->reserve($order);
 
             $this->orderRepository->add($order);
+
+            if ($approved) {
+                $this->invoiceService->issueFor($order, InvoiceService::TRIGGER_CONFIRMED);
+            }
+
             $this->orderHistoryService->record(
                 $order,
                 OrderLogEntry::ACTION_CREATED_MANUALLY,

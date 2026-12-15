@@ -104,6 +104,39 @@ class Order
     protected ?string $phone = null;
 
     /**
+     * Rechnungsanschrift. Welche Felder Pflicht sind, steht in
+     * order.requiredFields.
+     *
+     * @var string|null
+     *
+     * @ORM\Column(nullable=true)
+     */
+    protected ?string $street = null;
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(length=20, nullable=true)
+     */
+    protected ?string $postalCode = null;
+
+    /**
+     * @var string|null
+     *
+     * @ORM\Column(length=100, nullable=true)
+     */
+    protected ?string $city = null;
+
+    /**
+     * Freitext, leer für das Inland.
+     *
+     * @var string|null
+     *
+     * @ORM\Column(length=100, nullable=true)
+     */
+    protected ?string $country = null;
+
+    /**
      * @var string|null
      *
      * @ORM\Column(type="text", nullable=true)
@@ -425,6 +458,60 @@ class Order
     public function setPhone(?string $phone): void
     {
         $this->phone = $phone;
+    }
+
+    public function getStreet(): ?string
+    {
+        return $this->street;
+    }
+
+    public function setStreet(?string $street): void
+    {
+        $this->street = $street;
+    }
+
+    public function getPostalCode(): ?string
+    {
+        return $this->postalCode;
+    }
+
+    public function setPostalCode(?string $postalCode): void
+    {
+        $this->postalCode = $postalCode;
+    }
+
+    public function getCity(): ?string
+    {
+        return $this->city;
+    }
+
+    public function setCity(?string $city): void
+    {
+        $this->city = $city;
+    }
+
+    public function getCountry(): ?string
+    {
+        return $this->country;
+    }
+
+    public function setCountry(?string $country): void
+    {
+        $this->country = $country;
+    }
+
+    /**
+     * Anschrift ohne Namen, eine Zeile je Eintrag – leere fallen weg.
+     *
+     * @return array<int, string>
+     */
+    public function getAddressLines(): array
+    {
+        return array_values(array_filter([
+            (string)$this->street,
+            trim($this->postalCode . ' ' . $this->city),
+            (string)$this->country,
+        ], static fn(string $line): bool => $line !== ''));
     }
 
     public function getMessage(): ?string

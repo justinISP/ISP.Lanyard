@@ -1,0 +1,8 @@
+{namespace f=Neos\FluidAdaptor\ViewHelpers}
+<f:section name="subject"><f:translate id="mail.invoice.subject" package="ISP.Lanyard" source="Mail" locale="{language}" arguments="{0: invoiceNumber, 1: eventTitle}">Ihre Rechnung {invoiceNumber} – {eventTitle}</f:translate></f:section>
+
+<f:section name="body">
+<p><f:translate id="mail.salutation" package="ISP.Lanyard" source="Mail" locale="{language}" arguments="{0: fullName}">Hallo {fullName},</f:translate></p>
+<p><f:translate id="mail.invoice.intro" package="ISP.Lanyard" source="Mail" locale="{language}">anbei erhalten Sie Ihre Rechnung als PDF.</f:translate></p>
+<p><f:translate id="mail.bookingNumber" package="ISP.Lanyard" source="Mail" locale="{language}">Buchungsnummer</f:translate>: <strong>{bookingNumber}</strong></p>
+</f:section>

@@ -670,6 +670,39 @@
             <trans-unit id="ticket.status.valid" xml:space="preserve">
                 <source>gültig</source>
             </trans-unit>
+            <trans-unit id="field.address" xml:space="preserve">
+                <source>Anschrift</source>
+            </trans-unit>
+            <trans-unit id="detail.invoices" xml:space="preserve">
+                <source>Rechnungen</source>
+            </trans-unit>
+            <trans-unit id="detail.invoices.hint" xml:space="preserve">
+                <source>Ausgestellte Rechnungen ändern sich nicht mehr. Ein Storno erzeugt eine Stornorechnung.</source>
+            </trans-unit>
+            <trans-unit id="field.invoiceNumber" xml:space="preserve">
+                <source>Nummer</source>
+            </trans-unit>
+            <trans-unit id="field.invoiceType" xml:space="preserve">
+                <source>Art</source>
+            </trans-unit>
+            <trans-unit id="field.invoiceDate" xml:space="preserve">
+                <source>Datum</source>
+            </trans-unit>
+            <trans-unit id="field.amount" xml:space="preserve">
+                <source>Betrag</source>
+            </trans-unit>
+            <trans-unit id="invoice.type.invoice" xml:space="preserve">
+                <source>Rechnung</source>
+            </trans-unit>
+            <trans-unit id="invoice.type.cancellation" xml:space="preserve">
+                <source>Stornorechnung</source>
+            </trans-unit>
+            <trans-unit id="action.resendInvoice" xml:space="preserve">
+                <source>Rechnung erneut senden</source>
+            </trans-unit>
+            <trans-unit id="action.resendInvoice.hint" xml:space="preserve">
+                <source>Schickt die Rechnung als PDF noch einmal an den Besteller.</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

@@ -38,6 +38,25 @@ prototype(ISP.Lanyard:Backend.Integration.OrderDetail) < prototype(ISP.Lanyard:B
             action = 'resendTickets'
             arguments.order = ${order.identifier}
         }
+        resendInvoiceUri = Neos.Fusion:UriBuilder {
+            action = 'resendInvoice'
+            arguments.order = ${order.identifier}
+        }
+        invoices = Neos.Fusion:Map {
+            items = ${order.invoices}
+            itemName = 'invoice'
+            itemRenderer = Neos.Fusion:DataStructure {
+                number = ${invoice.number}
+                isCancellation = ${invoice.isCancellation}
+                issuedAt = ${invoice.issuedAt}
+                total = ${invoice.total}
+                uri = Neos.Fusion:UriBuilder {
+                    action = 'downloadInvoice'
+                    format = 'pdf'
+                    arguments.invoice = ${invoice.identifier}
+                }
+            }
+        }
         ticketDownloads = Neos.Fusion:Map {
             items = ${order.ticketFiles}
             itemName = 'part'
@@ -72,13 +91,16 @@ prototype(ISP.Lanyard:Backend.Presentation.OrderDetail) < prototype(Neos.Fusion:
     markPaidUri = ''
     syncPaymentUri = ''
     resendTicketsUri = ''
+    resendInvoiceUri = ''
+    # [{number, isCancellation, issuedAt, total, uri}]
+    invoices = ${[]}
     # [{part, uri}] – je PDF-Datei ein Download
     ticketDownloads = ${[]}
     editUri = ''
     # [{value, label}] – leer: Freitextfeld
     paymentMethodOptions = ${[]}
 
-    hasActions = ${this.order.can.approve || this.order.can.reject || this.order.can.markPaid || this.order.can.syncPayment || this.order.can.resendTickets || this.order.can.cancel}
+    hasActions = ${this.order.can.approve || this.order.can.reject || this.order.can.markPaid || this.order.can.syncPayment || this.order.can.resendTickets || this.order.can.resendInvoice || this.order.can.cancel}
 
     renderer = afx`
         <a href={props.backUri} class="lanyardBackendBack">
@@ -128,6 +150,11 @@ prototype(ISP.Lanyard:Backend.Presentation.OrderDetail) < prototype(Neos.Fusion:
                         <dd><a href={'mailto:' + props.order.email}>{String.htmlSpecialChars(props.order.email)}</a></dd>
                         <dt><ISP.Lanyard:Backend.T id="field.phone" fallback="Telefon" /></dt>
                         <dd>{props.order.phone ? String.htmlSpecialChars(props.order.phone) : '–'}</dd>
+                        <dt><ISP.Lanyard:Backend.T id="field.address" fallback="Anschrift" /></dt>
+                        <dd>
+                            <Neos.Fusion:Loop items={props.order.addressLines} itemName="line" @glue="<br />">{String.htmlSpecialChars(line)}</Neos.Fusion:Loop>
+                            {props.order.addressLines ? '' : '–'}
+                        </dd>
                         <dt><ISP.Lanyard:Backend.T id="field.language" fallback="Sprache" /></dt>
                         <dd>{props.order.language}</dd>
                         <dt><ISP.Lanyard:Backend.T id="field.message" fallback="Nachricht" /></dt>
@@ -214,6 +241,44 @@ prototype(ISP.Lanyard:Backend.Presentation.OrderDetail) < prototype(Neos.Fusion:
                                         <td>
                                             <Neos.Fusion:Loop items={ticket.checkIns} itemName="checkIn" @glue="<br />">{String.htmlSpecialChars(checkIn)}</Neos.Fusion:Loop>
                                             {ticket.checkIns ? '' : '–'}
+                                        </td>
+                                    </tr>
+                                </Neos.Fusion:Loop>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section @if.hasInvoices={props.invoices} class="lanyardBackendSection">
+                    <header class="lanyardBackendHead">
+                        <div>
+                            <h2><ISP.Lanyard:Backend.T id="detail.invoices" fallback="Rechnungen" /></h2>
+                            <p><ISP.Lanyard:Backend.T id="detail.invoices.hint" fallback="Ausgestellte Rechnungen ändern sich nicht mehr. Ein Storno erzeugt eine Stornorechnung." /></p>
+                        </div>
+                    </header>
+                    <div class="lanyardBackendTableWrap">
+                        <table class="lanyardBackendTable">
+                            <thead>
+                                <tr>
+                                    <th><ISP.Lanyard:Backend.T id="field.invoiceNumber" fallback="Nummer" /></th>
+                                    <th><ISP.Lanyard:Backend.T id="field.invoiceType" fallback="Art" /></th>
+                                    <th><ISP.Lanyard:Backend.T id="field.invoiceDate" fallback="Datum" /></th>
+                                    <th class="lanyardBackendNum"><ISP.Lanyard:Backend.T id="field.amount" fallback="Betrag" /></th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <Neos.Fusion:Loop items={props.invoices} itemName="invoice">
+                                    <tr>
+                                        <td><span class="lanyardBackendCode">{String.htmlSpecialChars(invoice.number)}</span></td>
+                                        <td>
+                                            <ISP.Lanyard:Backend.T @if.invoice={!invoice.isCancellation} id="invoice.type.invoice" fallback="Rechnung" />
+                                            <ISP.Lanyard:Backend.T @if.cancellation={invoice.isCancellation} id="invoice.type.cancellation" fallback="Stornorechnung" />
+                                        </td>
+                                        <td>{invoice.issuedAt}</td>
+                                        <td class="lanyardBackendNum">{invoice.total}</td>
+                                        <td class="lanyardBackendNum">
+                                            <ISP.Lanyard:Backend.Button href={invoice.uri} icon="download">PDF</ISP.Lanyard:Backend.Button>
                                         </td>
                                     </tr>
                                 </Neos.Fusion:Loop>
@@ -329,6 +394,15 @@ prototype(ISP.Lanyard:Backend.Presentation.OrderDetail) < prototype(Neos.Fusion:
                         <span class="lanyardBackendFieldHelp"><ISP.Lanyard:Backend.T id="action.resendTickets.hint" fallback="Schickt die Mail „Zahlung eingegangen“ mit den Tickets noch einmal an den Besteller." /></span>
                         <ISP.Lanyard:Backend.Button icon="ticket">
                             <ISP.Lanyard:Backend.T id="action.resendTickets" fallback="Tickets erneut senden" />
+                        </ISP.Lanyard:Backend.Button>
+                    </form>
+
+                    <form @if.can={props.order.can.resendInvoice} method="post" action={props.resendInvoiceUri} class="lanyardBackendPanel lanyardBackendStack">
+                        <ISP.Lanyard:Backend.CsrfField />
+                        <h3 class="lanyardBackendPanelTitle"><ISP.Lanyard:Backend.T id="action.resendInvoice" fallback="Rechnung erneut senden" /></h3>
+                        <span class="lanyardBackendFieldHelp"><ISP.Lanyard:Backend.T id="action.resendInvoice.hint" fallback="Schickt die Rechnung als PDF noch einmal an den Besteller." /> {props.order.invoiceToSend}</span>
+                        <ISP.Lanyard:Backend.Button icon="envelope">
+                            <ISP.Lanyard:Backend.T id="action.resendInvoice" fallback="Rechnung erneut senden" />
                         </ISP.Lanyard:Backend.Button>
                     </form>
 
