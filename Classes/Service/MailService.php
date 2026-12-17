@@ -174,11 +174,39 @@ class MailService
     }
 
     /**
+     * Fehler beim Erzeugen oder Versenden landen im Log, nicht beim
+     * Aufrufer: Der Statuswechsel ist zu diesem Zeitpunkt gespeichert und
+     * soll nicht als gescheitert erscheinen. Das Backend kann die Mails
+     * erneut senden.
+     *
+     * @param array<int, string> $recipients
+     * @param array<string, mixed> $variables
+     */
+    protected function send(
+        string $templateName,
+        Order $order,
+        array $recipients,
+        string $language,
+        array $variables = []
+    ): void {
+        try {
+            $this->compose($templateName, $order, $recipients, $language, $variables);
+        } catch (\Throwable $exception) {
+            $this->logger->error(sprintf(
+                'ISP.Lanyard: Mail "%s" für Bestellung %s konnte nicht erzeugt werden: %s',
+                $templateName,
+                $order->getBookingNumber() ?? '-',
+                $exception->getMessage()
+            ));
+        }
+    }
+
+    /**
      * @param array<int, string> $recipients
      * @param array<string, mixed> $variables
      * @throws LanyardException
      */
-    protected function send(
+    protected function compose(
         string $templateName,
         Order $order,
         array $recipients,

@@ -318,8 +318,13 @@ class PaymentService
             $connection->commit();
         } catch (\Throwable $exception) {
             $connection->rollBack();
+            $this->orderService->discardDeferredSignals();
             throw $exception;
         }
+
+        // Mails erst jetzt: Die Zahlung ist gebucht, was immer beim
+        // Erzeugen der Mail passiert.
+        $this->orderService->dispatchDeferredSignals();
     }
 
     /**

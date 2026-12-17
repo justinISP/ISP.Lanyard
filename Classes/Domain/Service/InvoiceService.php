@@ -83,8 +83,13 @@ class InvoiceService
             $problems[] = 'Die Anschrift des Rechnungsstellers fehlt (invoices.seller.address).';
         }
 
-        if (trim((string)($seller['taxNumber'] ?? '')) === '' && trim((string)($seller['vatId'] ?? '')) === '') {
-            $problems[] = 'Steuernummer oder USt-IdNr. fehlt (invoices.seller.taxNumber, invoices.seller.vatId).';
+        // Pflicht nur, wo Umsatzsteuer ausgewiesen wird. Ohne Steuer (z. B.
+        // ein Verein ohne Steuernummer) steht stattdessen der Grund in
+        // tax.note – das prüft der Steuersatz unten.
+        $hasTaxId = trim((string)($seller['taxNumber'] ?? '')) !== '' || trim((string)($seller['vatId'] ?? '')) !== '';
+
+        if (!$hasTaxId && (int)$this->taxRate() > 0) {
+            $problems[] = 'Mit Umsatzsteuer gehört Steuernummer oder USt-IdNr. auf die Rechnung (invoices.seller.taxNumber, invoices.seller.vatId).';
         }
 
         if ($this->taxRate() === null) {

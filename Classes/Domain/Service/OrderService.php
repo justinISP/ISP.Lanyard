@@ -78,7 +78,7 @@ class OrderService
         $this->orderHistoryService->record($order, OrderLogEntry::ACTION_PLACED);
         $this->entityManager->flush();
 
-        $this->emitOrderPlaced($order);
+        $this->emitAfterCommit(fn() => $this->emitOrderPlaced($order));
 
         return $order;
     }
@@ -114,7 +114,7 @@ class OrderService
             $this->orderHistoryService->record($order, OrderLogEntry::ACTION_PLACED, $paymentMethod);
         });
 
-        $this->emitOrderPlaced($order);
+        $this->emitAfterCommit(fn() => $this->emitOrderPlaced($order));
 
         return $order;
     }
@@ -173,7 +173,7 @@ class OrderService
             $this->orderHistoryService->record($order, OrderLogEntry::ACTION_OPT_IN_CONFIRMED);
         });
 
-        $this->emitOptInConfirmed($order);
+        $this->emitAfterCommit(fn() => $this->emitOptInConfirmed($order));
     }
 
     /**
@@ -195,7 +195,7 @@ class OrderService
             $this->orderHistoryService->record($order, OrderLogEntry::ACTION_APPROVED);
         });
 
-        $this->emitOrderApproved($order);
+        $this->emitAfterCommit(fn() => $this->emitOrderApproved($order));
     }
 
     /**
@@ -217,7 +217,7 @@ class OrderService
             $this->orderHistoryService->record($order, OrderLogEntry::ACTION_REJECTED, $reason);
         });
 
-        $this->emitOrderRejected($order);
+        $this->emitAfterCommit(fn() => $this->emitOrderRejected($order));
     }
 
     /**
@@ -248,7 +248,7 @@ class OrderService
             $this->orderHistoryService->record($order, OrderLogEntry::ACTION_CANCELLED, $reason);
         });
 
-        $this->emitOrderCancelled($order);
+        $this->emitAfterCommit(fn() => $this->emitOrderCancelled($order));
     }
 
     /**
@@ -281,7 +281,7 @@ class OrderService
             $this->orderHistoryService->record($order, OrderLogEntry::ACTION_PAID, $method ?? $order->getPaymentMethod(), $actorType);
         });
 
-        $this->emitOrderPaid($order);
+        $this->emitAfterCommit(fn() => $this->emitOrderPaid($order));
     }
 
     /**
@@ -353,7 +353,7 @@ class OrderService
             $this->orderHistoryService->record($order, OrderLogEntry::ACTION_EXPIRED);
         });
 
-        $this->emitOrderExpired($order);
+        $this->emitAfterCommit(fn() => $this->emitOrderExpired($order));
     }
 
     /**
@@ -378,7 +378,7 @@ class OrderService
             $this->orderHistoryService->record($order, OrderLogEntry::ACTION_PAYMENT_FAILED, $paymentStatus, $actorType);
         });
 
-        $this->emitPaymentFailed($order);
+        $this->emitAfterCommit(fn() => $this->emitPaymentFailed($order));
     }
 
     /**
@@ -447,7 +447,7 @@ class OrderService
             );
         });
 
-        $this->emitOrderPlaced($order);
+        $this->emitAfterCommit(fn() => $this->emitOrderPlaced($order));
 
         return $order;
     }
@@ -484,6 +484,49 @@ class OrderService
         if (!OrderStatus::canTransition($order->getStatus(), $target)) {
             throw InvalidStatusTransitionException::between($order->getStatus(), $target);
         }
+    }
+
+    /**
+     * Signale lösen Mails mit PDFs aus. Läuft noch eine Transaktion eines
+     * Aufrufers (PaymentService::synchronise()), warten sie bis nach
+     * deren Commit – sonst rollte ein Fehler oder Abbruch beim Erzeugen
+     * der Mail die gebuchte Zahlung zurück. Der Aufrufer stößt sie mit
+     * dispatchDeferredSignals() an bzw. verwirft sie beim Rollback.
+     *
+     * @var array<int, callable>
+     */
+    protected array $deferredSignals = [];
+
+    protected function emitAfterCommit(callable $emit): void
+    {
+        if ($this->entityManager->getConnection()->isTransactionActive()) {
+            $this->deferredSignals[] = $emit;
+            return;
+        }
+
+        $emit();
+    }
+
+    /**
+     * Nach dem Commit einer äußeren Transaktion aufrufen.
+     */
+    public function dispatchDeferredSignals(): void
+    {
+        $signals = $this->deferredSignals;
+        $this->deferredSignals = [];
+
+        foreach ($signals as $emit) {
+            $emit();
+        }
+    }
+
+    /**
+     * Nach dem Rollback einer äußeren Transaktion aufrufen: Was nicht
+     * gespeichert ist, darf keine Mail auslösen.
+     */
+    public function discardDeferredSignals(): void
+    {
+        $this->deferredSignals = [];
     }
 
     /**

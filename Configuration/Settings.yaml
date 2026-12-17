@@ -229,7 +229,10 @@ ISP:
         padding: 5
         start: 1
 
-      # Rechnungssteller. name ist Pflicht, dazu taxNumber oder vatId.
+      # Rechnungssteller. name und address sind Pflicht. taxNumber oder
+      # vatId nur, wenn Umsatzsteuer ausgewiesen wird (tax.rate > 0) –
+      # ohne Steuer dürfen beide leer bleiben, dann steht der Grund in
+      # tax.note.
       seller:
         name: ''
         # Anschrift, eine Zeile je Eintrag
