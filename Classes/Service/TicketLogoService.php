@@ -13,6 +13,7 @@ use Neos\Media\Domain\Model\ThumbnailConfiguration;
 use Neos\Media\Domain\Service\ThumbnailService;
 use Neos\Neos\Domain\Repository\SiteRepository;
 use Neos\Neos\Domain\Service\ContentContextFactory;
+use Neos\Utility\Files;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -24,6 +25,12 @@ use Psr\Log\LoggerInterface;
  * gesucht: das erste veröffentlichte Element der Website mit ihrem
  * Kurzschlüssel, in den Standard-Dimensionen. Bestellungen ohne
  * Formular (im Backend angelegt) bekommen so dieselben Logos.
+ *
+ * Geliefert werden Pfade lokaler Dateien, keine data-URIs: Das Template
+ * zeigt die Logos auf jeder Ticketseite. Als data-URI stünden sie dort
+ * jedes Mal vollständig im HTML – bei sechs Logos und einigen Tickets
+ * etliche Megabyte, beim Zusammensetzen über 128 MB (am 2026-12-17 auf
+ * der Dev-Seite so passiert). Einen Pfad lädt dompdf einmal.
  */
 #[Flow\Scope('singleton')]
 class TicketLogoService
@@ -49,12 +56,13 @@ class TicketLogoService
     protected array $settings = [];
 
     /**
-     * @var array<string, array<int, string>> Kurzschlüssel => data-URIs
+     * @var array<string, array<int, string>> Kurzschlüssel => Dateipfade
      */
     protected array $cache = [];
 
     /**
-     * Logos als data-URIs (PNG), in der Reihenfolge am Element.
+     * Logos als Pfade lokaler Dateien (PNG, SVG), in der Reihenfolge am
+     * Element. Im Template direkt als src verwendbar.
      *
      * @return array<int, string>
      */
@@ -87,7 +95,7 @@ class TicketLogoService
             }
 
             try {
-                $logos[] = $this->toDataUri($image);
+                $logos[] = $this->toLocalFile($image);
             } catch (\Throwable $exception) {
                 $this->logger->warning(sprintf('ISP.Lanyard: Ticket-Logo nicht lesbar: %s', $exception->getMessage()));
             }
@@ -137,8 +145,11 @@ class TicketLogoService
     /**
      * Vorschaubild als PNG: dompdf kann kein WebP, und die Originale
      * wären unnötig groß. SVG bleibt SVG.
+     *
+     * Die lokale Kopie liegt unter Data/Temporary/Lanyard/Logos und
+     * damit innerhalb des chroot, das der PdfRenderer dompdf erlaubt.
      */
-    protected function toDataUri(ImageInterface $image): string
+    protected function toLocalFile(ImageInterface $image): string
     {
         $resource = $image->getResource();
 
@@ -157,15 +168,24 @@ class TicketLogoService
             $resource = $thumbnail?->getResource() ?? $resource;
         }
 
-        $stream = $resource->getStream();
+        // Fester Name je Inhalt statt createTemporaryLocalCopy(): Das legt
+        // bei jedem Aufruf eine neue Kopie an, die liegen bleibt.
+        $directory = FLOW_PATH_DATA . 'Temporary/Lanyard/Logos/';
+        $path = $directory . $resource->getSha1() . '.' . ($resource->getFileExtension() ?: 'png');
 
-        if (!is_resource($stream)) {
-            return '';
+        if (!is_file($path)) {
+            Files::createDirectoryRecursively($directory);
+            $stream = $resource->getStream();
+
+            if (!is_resource($stream)) {
+                return '';
+            }
+
+            file_put_contents($path . '.part', $stream);
+            fclose($stream);
+            rename($path . '.part', $path);
         }
 
-        $content = stream_get_contents($stream);
-        fclose($stream);
-
-        return 'data:' . $resource->getMediaType() . ';base64,' . base64_encode((string)$content);
+        return $path;
     }
 }

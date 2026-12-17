@@ -122,7 +122,7 @@ class TicketPdfService
             'fullName' => $order->getFullName(),
             'paymentMethod' => $this->paymentService->getMethodLabel($order->getPaymentMethod(), $language),
             'ticketCount' => count($tickets),
-            // data-URIs, gepflegt am Element "Ticketbestellung"
+            // Dateipfade, gepflegt am Element "Ticketbestellung"
             'logos' => $this->ticketLogoService->getLogos($order->getEvent()),
             'tickets' => array_map(fn(Ticket $ticket): array => $this->buildTicket($ticket, count($tickets), $language), $chunks[$part - 1]),
         ]);
