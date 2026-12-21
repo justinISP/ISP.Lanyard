@@ -28,6 +28,12 @@
             <trans-unit id="title" xml:space="preserve">
                 <source>Ticketanfrage bestätigen</source>
             </trans-unit>
+            <trans-unit id="pending.free" xml:space="preserve">
+                <source>Bitte bestätigen Sie Ihre Bestellung {0}. Danach reservieren wir die Plätze und schicken Ihnen die Tickets per E-Mail.</source>
+            </trans-unit>
+            <trans-unit id="confirmed.free" xml:space="preserve">
+                <source>Vielen Dank! Ihre Bestellung {0} ist bestätigt. Ihre Tickets haben wir Ihnen per E-Mail geschickt.</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

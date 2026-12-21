@@ -54,6 +54,8 @@ class OrderFormHelper implements ProtectedContextAwareInterface
             'identifier' => (string)$event->getIdentifier(),
             'title' => $event->getLocalisedTitle($language),
             'description' => $event->getLocalisedDescription($language),
+            // Kostenlos: keine Zahlungsart, keine Preise, Tickets nach dem Opt-in
+            'free' => $event->isFree(),
         ];
     }
 
@@ -134,6 +136,11 @@ class OrderFormHelper implements ProtectedContextAwareInterface
 
             if ($row['bookable']) {
                 $days[$dayIdentifier]['bookable'] = true;
+
+                if ($event->isFree()) {
+                    continue;
+                }
+
                 $current = $days[$dayIdentifier]['fromPriceCents'];
                 $days[$dayIdentifier]['fromPriceCents'] = $current === null ? $ticketType->getPrice() : min($current, $ticketType->getPrice());
             }
@@ -167,7 +174,8 @@ class OrderFormHelper implements ProtectedContextAwareInterface
             'identifier' => $identifier,
             'title' => $ticketType->getLocalisedTitle($language),
             'description' => $ticketType->getLocalisedDescription($language),
-            'price' => $this->priceFormatter->format($ticketType->getPrice(), $language),
+            // Leer bei kostenlosen Veranstaltungen, das Formular zeigt dann "kostenlos"
+            'price' => $ticketType->getEvent()->isFree() ? '' : $this->priceFormatter->format($ticketType->getPrice(), $language),
             'bookable' => $ticketType->isBookable(),
             'maxQuantity' => max(0, $maxQuantity),
         ];
@@ -219,12 +227,17 @@ class OrderFormHelper implements ProtectedContextAwareInterface
 
     /**
      * Eingeschaltete Zahlungsarten. Leer heisst: Das Formular fragt
-     * keine ab, Bestellungen laufen über Opt-in und Freigabe.
+     * keine ab, Bestellungen laufen über Opt-in und Freigabe. Bei einer
+     * kostenlosen Veranstaltung immer leer.
      *
      * @return array<int, array{value: string, label: string, description: string, online: bool}>
      */
-    public function paymentMethods(string $language = 'de'): array
+    public function paymentMethods(string $language = 'de', ?string $eventIdentifier = null): array
     {
+        if ($eventIdentifier !== null && $this->orderFormService->findEvent($eventIdentifier)?->isFree()) {
+            return [];
+        }
+
         $options = [];
 
         foreach ($this->paymentService->getMethods() as $key => $method) {

@@ -144,6 +144,8 @@ class OptInController extends ActionController
             'state' => $state,
             'token' => $state === self::STATE_PENDING ? $token : '',
             'bookingNumber' => $order !== null ? (string)$order->getBookingNumber() : '',
+            // Kostenlos: Tickets kommen nach der Bestätigung, keine Prüfung
+            'free' => $order !== null && $order->isFree(),
             'confirmUri' => $this->uriBuilder->reset()->uriFor('confirm'),
         ]);
     }

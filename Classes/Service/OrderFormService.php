@@ -192,7 +192,10 @@ class OrderFormService
 
         $this->validateContact($ordererType, $data, $result);
         $this->validateTickets($event, $ordererType, $data, $result);
-        $this->validatePaymentMethod($data, $result);
+        // Kostenlose Veranstaltung: keine Zahlungsart
+        if (!$event->isFree()) {
+            $this->validatePaymentMethod($data, $result);
+        }
 
         return $result;
     }
@@ -220,7 +223,7 @@ class OrderFormService
         $order->setMessage($this->stringValue($data, 'message'));
         $order->setPrivacyConsent(($data['privacyConsent'] ?? false) === true);
         $order->setLanguage($language);
-        $order->setPaymentMethod($this->paymentMethod($data));
+        $order->setPaymentMethod($event->isFree() ? null : $this->paymentMethod($data));
 
         if (isset($data['clientIpHash']) && is_string($data['clientIpHash'])) {
             $order->setClientIpHash($data['clientIpHash']);

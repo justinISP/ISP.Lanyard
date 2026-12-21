@@ -366,6 +366,16 @@ class Order
         $this->bookingNumber = $bookingNumber;
     }
 
+    /**
+     * Kostenlose Bestellung: Veranstaltung kostenlos und nichts zu
+     * zahlen. Beides, damit eine nachträglich umgestellte Veranstaltung
+     * bezahlpflichtige Bestellungen nicht zu Gratistickets macht.
+     */
+    public function isFree(): bool
+    {
+        return $this->event->isFree() && $this->getTotalAmount() === 0;
+    }
+
     public function getEvent(): Event
     {
         return $this->event;

@@ -3,7 +3,10 @@
 
 <f:section name="body">
 <p><f:translate id="mail.salutation" package="ISP.Lanyard" source="Mail" locale="{language}" arguments="{0: fullName}">Hallo {fullName},</f:translate></p>
-<p><f:translate id="mail.optIn.intro" package="ISP.Lanyard" source="Mail" locale="{language}">vielen Dank für Ihre Ticketanfrage. Bitte bestätigen Sie Ihre E-Mail-Adresse über den folgenden Link. Erst danach wird Ihre Anfrage bearbeitet.</f:translate></p>
+<f:if condition="{isFree}">
+    <f:then><p><f:translate id="mail.optIn.intro.free" package="ISP.Lanyard" source="Mail" locale="{language}">vielen Dank für Ihre Bestellung. Bitte bestätigen Sie Ihre E-Mail-Adresse über den folgenden Link. Danach erhalten Sie Ihre Tickets per E-Mail.</f:translate></p></f:then>
+    <f:else><p><f:translate id="mail.optIn.intro" package="ISP.Lanyard" source="Mail" locale="{language}">vielen Dank für Ihre Ticketanfrage. Bitte bestätigen Sie Ihre E-Mail-Adresse über den folgenden Link. Erst danach wird Ihre Anfrage bearbeitet.</f:translate></p></f:else>
+</f:if>
 <p><a href="{optInUri}">{optInUri}</a></p>
 <table>
     <f:for each="{items}" as="item">

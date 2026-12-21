@@ -188,6 +188,14 @@
                 <source>Land (falls nicht Deutschland)</source>
                 <target>Country (if not Germany)</target>
             </trans-unit>
+            <trans-unit id="submit.free" xml:space="preserve">
+                <source>Tickets bestellen</source>
+                <target>Order tickets</target>
+            </trans-unit>
+            <trans-unit id="price.free" xml:space="preserve">
+                <source>kostenlos</source>
+                <target>free</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

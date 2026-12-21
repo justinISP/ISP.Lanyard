@@ -36,6 +36,14 @@
                 <source>Ticketanfrage bestätigen</source>
                 <target>Confirm ticket request</target>
             </trans-unit>
+            <trans-unit id="pending.free" xml:space="preserve">
+                <source>Bitte bestätigen Sie Ihre Bestellung {0}. Danach reservieren wir die Plätze und schicken Ihnen die Tickets per E-Mail.</source>
+                <target>Please confirm your order {0}. We will then reserve your seats and email you your tickets.</target>
+            </trans-unit>
+            <trans-unit id="confirmed.free" xml:space="preserve">
+                <source>Vielen Dank! Ihre Bestellung {0} ist bestätigt. Ihre Tickets haben wir Ihnen per E-Mail geschickt.</source>
+                <target>Thank you! Your order {0} is confirmed. We have emailed you your tickets.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

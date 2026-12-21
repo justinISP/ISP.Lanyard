@@ -25,7 +25,7 @@ prototype(ISP.Lanyard:Integration.OptIn) < prototype(Neos.Fusion:Component) {
                     condition = ${state == 'pending'}
                     renderer = ISP.Lanyard:Translate {
                         source = 'OptIn'
-                        id = 'pending'
+                        id = ${free ? 'pending.free' : 'pending'}
                         fallback = 'Bitte bestätigen Sie Ihre Ticketanfrage {0}. Erst danach reservieren wir die Plätze und prüfen Ihre Anfrage.'
                         arguments = ${[bookingNumber]}
                     }
@@ -34,7 +34,7 @@ prototype(ISP.Lanyard:Integration.OptIn) < prototype(Neos.Fusion:Component) {
                     condition = ${state == 'confirmed'}
                     renderer = ISP.Lanyard:Translate {
                         source = 'OptIn'
-                        id = 'confirmed'
+                        id = ${free ? 'confirmed.free' : 'confirmed'}
                         fallback = 'Vielen Dank! Ihre Ticketanfrage {0} ist bestätigt. Wir prüfen sie und melden uns per E-Mail bei Ihnen.'
                         arguments = ${[bookingNumber]}
                     }

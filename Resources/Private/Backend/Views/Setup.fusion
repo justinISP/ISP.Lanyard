@@ -71,6 +71,7 @@ prototype(ISP.Lanyard:Backend.Presentation.Setup.EventList) < prototype(Neos.Fus
                             <td class="lanyardBackendStatusCell">
                                 <span @if.active={event.active} class="lanyardBackendBadge lanyardBackendBadge--success"><ISP.Lanyard:Backend.T id="setup.active" fallback="aktiv" /></span>
                                 <span @if.inactive={!event.active} class="lanyardBackendBadge"><ISP.Lanyard:Backend.T id="setup.inactive" fallback="inaktiv" /></span>
+                                <span @if.free={event.free} class="lanyardBackendBadge"><ISP.Lanyard:Backend.T id="setup.free" fallback="kostenlos" /></span>
                             </td>
                             <td class="lanyardBackendActionCell">
                                 <ISP.Lanyard:Backend.IconButton href={event.editUri} icon="edit" labelId="setup.edit" label="Bearbeiten" />
@@ -193,6 +194,7 @@ prototype(ISP.Lanyard:Backend.Presentation.Setup.EventForm) < prototype(Neos.Fus
                 <ISP.Lanyard:Backend.CsrfField />
                 <ISP.Lanyard:Backend.Field name="identifier" label="Kurzschlüssel" help="Über diesen Schlüssel wählt das Bestellformular die Veranstaltung, z. B. jugend-wm. Ohne Schlüssel erscheint sie dort nicht." value={props.values.identifier} error={props.errors.identifier} />
                 <ISP.Lanyard:Backend.Field name="active" type="checkbox" label="Aktiv – im Bestellformular buchbar" value={props.values.active} />
+                <ISP.Lanyard:Backend.Field name="free" type="checkbox" label="Kostenlos – ohne Zahlung, Tickets nach Bestätigung der E-Mail-Adresse" help="Die Preise der Ticketarten gelten dann nicht. Bestehende Bestellungen bleiben, wie sie sind." value={props.values.free} />
                 <ISP.Lanyard:Backend.Field name="title" label="Titel" required={true} value={props.values.title} error={props.errors.title} />
                 <ISP.Lanyard:Backend.Field name="titleEn" label="Titel (englisch)" help="Leer lassen, um den deutschen Titel zu verwenden." value={props.values.titleEn} error={props.errors.titleEn} />
                 <ISP.Lanyard:Backend.Field name="description" type="textarea" label="Beschreibung" value={props.values.description} error={props.errors.description} />

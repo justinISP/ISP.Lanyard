@@ -101,6 +101,7 @@ class SetupService
         $event->setDescription($this->nullableText($input, 'description'));
         $event->setDescriptionEn($this->nullableText($input, 'descriptionEn'));
         $event->setActive($this->flag($input, 'active'));
+        $event->setFree($this->flag($input, 'free'));
 
         $isNew ? $this->eventRepository->add($event) : $this->eventRepository->update($event);
 

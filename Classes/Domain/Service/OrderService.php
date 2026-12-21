@@ -162,7 +162,9 @@ class OrderService
     {
         $this->assertTransition($order, OrderStatus::REQUESTED);
 
-        $this->transactional(function () use ($order): void {
+        $free = $order->isFree();
+
+        $this->transactional(function () use ($order, $free): void {
             $this->capacityService->reserve($order);
 
             $order->setStatus(OrderStatus::REQUESTED);
@@ -171,9 +173,30 @@ class OrderService
             $order->touch();
             $this->orderRepository->update($order);
             $this->orderHistoryService->record($order, OrderLogEntry::ACTION_OPT_IN_CONFIRMED);
+
+            // Kostenlos: ohne Freigabe, die Tickets kommen sofort
+            if ($free) {
+                $this->confirmFree($order);
+            }
         });
 
-        $this->emitAfterCommit(fn() => $this->emitOptInConfirmed($order));
+        $this->emitAfterCommit($free
+            ? fn() => $this->emitFreeOrderConfirmed($order)
+            : fn() => $this->emitOptInConfirmed($order));
+    }
+
+    /**
+     * Kostenlose Bestellung freigeben und Tickets ausstellen – innerhalb
+     * der Transaktion des Aufrufers. Endstatus ist "freigegeben": Es gibt
+     * nichts zu bezahlen.
+     */
+    protected function confirmFree(Order $order): void
+    {
+        $order->setStatus(OrderStatus::CONFIRMED);
+        $order->touch();
+        $this->orderRepository->update($order);
+        $this->ticketService->issue($order);
+        $this->orderHistoryService->record($order, OrderLogEntry::ACTION_APPROVED, 'kostenlos, automatisch', OrderLogEntry::ACTOR_SYSTEM);
     }
 
     /**
@@ -192,10 +215,18 @@ class OrderService
             $this->orderRepository->update($order);
             // Nur wo invoices.issueOn die Freigabe vorsieht, z. B. Vorkasse
             $this->invoiceService->issueFor($order, InvoiceService::TRIGGER_CONFIRMED);
+
+            // Kostenlos: Freigabe heißt Tickets
+            if ($order->isFree()) {
+                $this->ticketService->issue($order);
+            }
+
             $this->orderHistoryService->record($order, OrderLogEntry::ACTION_APPROVED);
         });
 
-        $this->emitAfterCommit(fn() => $this->emitOrderApproved($order));
+        $this->emitAfterCommit($order->isFree()
+            ? fn() => $this->emitFreeOrderConfirmed($order)
+            : fn() => $this->emitOrderApproved($order));
     }
 
     /**
@@ -438,6 +469,10 @@ class OrderService
 
             if ($approved) {
                 $this->invoiceService->issueFor($order, InvoiceService::TRIGGER_CONFIRMED);
+
+                if ($order->isFree()) {
+                    $this->ticketService->issue($order);
+                }
             }
 
             $this->orderHistoryService->record(
@@ -448,6 +483,11 @@ class OrderService
         });
 
         $this->emitAfterCommit(fn() => $this->emitOrderPlaced($order));
+
+        // Kostenlos und gleich freigegeben: Tickets per Mail
+        if ($approved && $order->isFree()) {
+            $this->emitAfterCommit(fn() => $this->emitFreeOrderConfirmed($order));
+        }
 
         return $order;
     }
@@ -585,6 +625,14 @@ class OrderService
 
     #[Flow\Signal]
     public function emitOrderCancelled(Order $order): void
+    {
+    }
+
+    /**
+     * Kostenlose Bestellung freigegeben, Tickets ausgestellt.
+     */
+    #[Flow\Signal]
+    public function emitFreeOrderConfirmed(Order $order): void
     {
     }
 

@@ -13,7 +13,9 @@ prototype(ISP.Lanyard:Integration.OrderForm.Renderer) < prototype(Neos.Fusion.Fo
     @context {
         lanyardLanguage = ${documentNode.context.dimensions.language[0] || 'de'}
         lanyardEvent = ${ISP.Lanyard.OrderForm.event(q(node).property('eventIdentifier'), documentNode.context.dimensions.language[0] || 'de')}
-        lanyardPaymentMethods = ${ISP.Lanyard.OrderForm.paymentMethods(documentNode.context.dimensions.language[0] || 'de')}
+        # Kostenlose Veranstaltung: keine Zahlungsart. Die Werte unter
+        # @context sehen einander nicht – deshalb nicht über lanyardEvent.
+        lanyardPaymentMethods = ${ISP.Lanyard.OrderForm.paymentMethods(documentNode.context.dimensions.language[0] || 'de', q(node).property('eventIdentifier'))}
     }
 
     attributes.class = 'lanyardOrderForm'
@@ -57,6 +59,7 @@ prototype(ISP.Lanyard:Integration.OrderForm.Renderer) < prototype(Neos.Fusion.Fo
             askForAddress = ${ISP.Lanyard.OrderForm.asksForAddress()}
             # Leer: keine Abfrage, Bestellung über Opt-in und Freigabe
             paymentMethods = ${lanyardPaymentMethods}
+            free = ${lanyardEvent.free}
             honeypotFields = ${Configuration.setting('ISP.Lanyard.spamProtection.honeypotFields')}
             privacyUri = Neos.Neos:NodeUri {
                 node = ${q(node).property('privacyPage')}
@@ -284,6 +287,15 @@ prototype(ISP.Lanyard:Integration.OrderForm.Labels) < prototype(Neos.Fusion:Data
     submitPayment = ISP.Lanyard:Translate {
         id = 'submit.payment'
         fallback = 'Zahlungspflichtig bestellen'
+    }
+    # Kostenlose Veranstaltung
+    submitFree = ISP.Lanyard:Translate {
+        id = 'submit.free'
+        fallback = 'Tickets bestellen'
+    }
+    free = ISP.Lanyard:Translate {
+        id = 'price.free'
+        fallback = 'kostenlos'
     }
     paymentMethod = ISP.Lanyard:Translate {
         id = 'paymentMethod'

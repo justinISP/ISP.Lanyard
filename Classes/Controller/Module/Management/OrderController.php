@@ -264,10 +264,10 @@ class OrderController extends AbstractTicketModuleController
                 'approve' => OrderStatus::canTransition($order->getStatus(), OrderStatus::CONFIRMED),
                 'reject' => OrderStatus::canTransition($order->getStatus(), OrderStatus::REJECTED),
                 'cancel' => OrderStatus::canTransition($order->getStatus(), OrderStatus::CANCELLED),
-                // Online-Zahlungen bucht das Gateway, nicht das Orga-Team
-                'markPaid' => !$online && OrderStatus::canTransition($order->getStatus(), OrderStatus::PAID),
+                // Online-Zahlungen bucht das Gateway; kostenlos gibt es nichts zu zahlen
+                'markPaid' => !$online && !$order->isFree() && OrderStatus::canTransition($order->getStatus(), OrderStatus::PAID),
                 'syncPayment' => $online && $order->getPaymentReference() !== null && $order->getStatus() === OrderStatus::PENDING_PAYMENT,
-                'resendTickets' => $order->getStatus() === OrderStatus::PAID && $validTickets !== [],
+                'resendTickets' => $this->hasTicketsToSend($order) && $validTickets !== [],
                 'resendInvoice' => $invoiceToSend !== null,
             ],
         ];
@@ -457,8 +457,11 @@ class OrderController extends AbstractTicketModuleController
     {
         $this->assertGranted(self::PRIVILEGE_MANAGE_ORDERS);
 
-        if ($order->getStatus() !== OrderStatus::PAID || $this->ticketRepository->countValidByOrder($order) === 0) {
+        if (!$this->hasTicketsToSend($order) || $this->ticketRepository->countValidByOrder($order) === 0) {
             $this->addFlashMessage('Für diese Bestellung gibt es keine gültigen Tickets.', '', Message::SEVERITY_ERROR);
+        } elseif ($order->isFree()) {
+            $this->mailService->sendFreeTickets($order);
+            $this->addFlashMessage(sprintf('Die Tickets sind erneut an %s gesendet.', $order->getEmail()));
         } else {
             $this->mailService->sendPaid($order);
             $this->addFlashMessage(sprintf('Die Tickets sind erneut an %s gesendet.', $order->getEmail()));
@@ -873,6 +876,16 @@ class OrderController extends AbstractTicketModuleController
         $label = $day->getEvent()->getTitle() . ' – ' . $day->getDate()->format('d.m.Y');
 
         return $day->getTitle() !== null ? $label . ' (' . $day->getTitle() . ')' : $label;
+    }
+
+    /**
+     * Tickets gibt es nach der Zahlung, bei kostenlosen Bestellungen
+     * schon mit der Freigabe.
+     */
+    protected function hasTicketsToSend(Order $order): bool
+    {
+        return $order->getStatus() === OrderStatus::PAID
+            || ($order->isFree() && $order->getStatus() === OrderStatus::CONFIRMED);
     }
 
     protected function invoiceToSend(Order $order): ?Invoice

@@ -196,7 +196,7 @@ ISP:
         defaultFont: 'DejaVu Sans'
         # Mails (Schlüssel aus mail.templates), an die das PDF angehängt
         # wird
-        attachTo: ['paid']
+        attachTo: ['paid', 'free']
       # Logos vom Element "Ticketbestellung" (ticketLogos), als PNG
       # verkleinert auf höchstens diese Pixel
       logos:
@@ -313,6 +313,8 @@ ISP:
         paid: 'resource://ISP.Lanyard/Private/Mail/Paid.html'
         # Rechnung einzeln, z. B. "Rechnung erneut senden" im Backend
         invoice: 'resource://ISP.Lanyard/Private/Mail/Invoice.html'
+        # Tickets einer kostenlosen Bestellung nach dem Opt-in
+        free: 'resource://ISP.Lanyard/Private/Mail/Free.html'
 
     backend:
       # Einträge pro Seite in den Listen des Backend-Moduls.

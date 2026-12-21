@@ -47,6 +47,7 @@ class SetupController extends AbstractTicketModuleController
                 'title' => $event->getTitle(),
                 'key' => $event->getIdentifier(),
                 'active' => $event->isActive(),
+                'free' => $event->isFree(),
                 'dayCount' => $event->getDays()->count(),
                 'ticketTypeCount' => $event->getTicketTypes()->count(),
             ];
@@ -319,6 +320,7 @@ class SetupController extends AbstractTicketModuleController
             'description' => (string)$event->getDescription(),
             'descriptionEn' => (string)$event->getDescriptionEn(),
             'active' => $event->isActive() ? '1' : '',
+            'free' => $event->isFree() ? '1' : '',
         ];
     }
 

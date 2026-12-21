@@ -142,6 +142,12 @@
             <trans-unit id="address.country" xml:space="preserve">
                 <source>Land (falls nicht Deutschland)</source>
             </trans-unit>
+            <trans-unit id="submit.free" xml:space="preserve">
+                <source>Tickets bestellen</source>
+            </trans-unit>
+            <trans-unit id="price.free" xml:space="preserve">
+                <source>kostenlos</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

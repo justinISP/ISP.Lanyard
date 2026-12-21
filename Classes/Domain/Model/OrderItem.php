@@ -67,7 +67,8 @@ class OrderItem
         $this->ticketType = $ticketType;
         $this->quantity = $quantity;
         $this->ticketTypeTitle = $ticketType->getTitle();
-        $this->unitPrice = $ticketType->getPrice();
+        // Kostenlose Veranstaltung: Preise der Ticketarten gelten nicht
+        $this->unitPrice = $order->getEvent()->isFree() ? 0 : $ticketType->getPrice();
     }
 
     public function getOrder(): Order

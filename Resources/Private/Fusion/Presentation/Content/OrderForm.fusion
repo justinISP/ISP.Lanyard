@@ -27,6 +27,8 @@ prototype(ISP.Lanyard:Presentation.OrderForm) < prototype(Neos.Fusion:Component)
     paymentMethods = ${[]}
     # Rechnungsanschrift abfragen (Rechnungen an oder Felder Pflicht)
     askForAddress = false
+    # Kostenlose Veranstaltung: "kostenlos" statt Preis, eigener Button
+    free = false
 
     honeypotFields = ${[]}
     privacyUri = null
@@ -154,7 +156,7 @@ prototype(ISP.Lanyard:Presentation.OrderForm) < prototype(Neos.Fusion:Component)
                             <summary>
                                 <span class="lanyardOrderFormDayLabel">{String.htmlSpecialChars(day.label)}</span>
                                 {' '}
-                                <span class="lanyardOrderFormDayPrice">{day.bookable ? props.labels.fromPrice + ' ' + day.fromPrice : props.labels.soldOut}</span>
+                                <span class="lanyardOrderFormDayPrice">{day.bookable ? (day.fromPrice ? props.labels.fromPrice + ' ' + day.fromPrice : props.labels.free) : props.labels.soldOut}</span>
                             </summary>
                             <ISP.Lanyard:Presentation.OrderForm.TicketTable tickets={day.tickets} labels={props.labels} />
                         </details>
@@ -212,7 +214,7 @@ prototype(ISP.Lanyard:Presentation.OrderForm) < prototype(Neos.Fusion:Component)
         </Neos.Fusion.Form:FieldContainer>
 
         <div class="lanyardOrderFormActions">
-            <Neos.Fusion.Form:Button>{props.paymentMethods ? props.labels.submitPayment : props.labels.submit}</Neos.Fusion.Form:Button>
+            <Neos.Fusion.Form:Button>{props.free ? props.labels.submitFree : (props.paymentMethods ? props.labels.submitPayment : props.labels.submit)}</Neos.Fusion.Form:Button>
         </div>
     `
 
@@ -259,7 +261,7 @@ prototype(ISP.Lanyard:Presentation.OrderForm.TicketRow) < prototype(Neos.Fusion:
                 <label for={'lanyardTicket-' + props.ticket.identifier}>{String.htmlSpecialChars(props.ticket.title)}</label>
                 <p @if.hasDescription={props.ticket.description}>{String.htmlSpecialChars(props.ticket.description)}</p>
             </td>
-            <td>{props.ticket.price}</td>
+            <td>{props.ticket.price || props.labels.free}</td>
             <td>
                 <Neos.Fusion.Form:Input
                     @if.bookable={props.ticket.bookable}

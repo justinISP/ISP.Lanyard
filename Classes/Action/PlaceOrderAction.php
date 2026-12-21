@@ -70,7 +70,7 @@ class PlaceOrderAction extends AbstractAction
 
         // Zahlungsarten eingeschaltet, aber keine verfügbar (z. B. Zugangsdaten
         // fehlen): nicht still über Opt-in und Freigabe bestellen lassen.
-        if ($this->paymentService->hasEnabledMethods() && $this->paymentService->getMethods() === []) {
+        if (!$event->isFree() && $this->paymentService->hasEnabledMethods() && $this->paymentService->getMethods() === []) {
             $this->logger->error('ISP.Lanyard: Bestellung abgewiesen, keine Zahlungsart verfügbar: ' . implode(' ', $this->paymentService->getConfigurationProblems()));
             $response = new ActionResponse();
             $response->setContent((string)($this->options['paymentErrorMessage'] ?? ''));

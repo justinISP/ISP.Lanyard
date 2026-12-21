@@ -75,6 +75,15 @@ class Event
     protected bool $active = true;
 
     /**
+     * Kostenlose Veranstaltung: keine Zahlung, die Tickets kommen nach
+     * der Bestätigung der Mailadresse ohne Freigabe. Preise der
+     * Ticketarten gelten dann nicht.
+     *
+     * @var bool
+     */
+    protected bool $free = false;
+
+    /**
      * @var Collection<\ISP\Lanyard\Domain\Model\EventDay>
      *
      * @ORM\OneToMany(mappedBy="event", cascade={"persist", "remove"}, orphanRemoval=true)
@@ -185,6 +194,16 @@ class Event
     public function setActive(bool $active): void
     {
         $this->active = $active;
+    }
+
+    public function isFree(): bool
+    {
+        return $this->free;
+    }
+
+    public function setFree(bool $free): void
+    {
+        $this->free = $free;
     }
 
     /**

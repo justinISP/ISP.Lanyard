@@ -40,6 +40,7 @@ class MailService
     public const TEMPLATE_NOTIFICATION = 'notification';
     public const TEMPLATE_PAID = 'paid';
     public const TEMPLATE_INVOICE = 'invoice';
+    public const TEMPLATE_FREE = 'free';
 
     #[Flow\Inject]
     protected MailerService $mailerService;
@@ -122,6 +123,14 @@ class MailService
     public function sendPaid(Order $order): void
     {
         $this->sendToOrderer(self::TEMPLATE_PAID, $order);
+    }
+
+    /**
+     * Tickets einer kostenlosen Bestellung, nach dem Opt-in.
+     */
+    public function sendFreeTickets(Order $order): void
+    {
+        $this->sendToOrderer(self::TEMPLATE_FREE, $order);
     }
 
     /**
@@ -364,6 +373,8 @@ class MailService
             'paymentMethod' => $this->paymentService->getMethodLabel($order->getPaymentMethod(), $language),
             'isOnlinePayment' => $this->paymentService->isOnline($order->getPaymentMethod()),
             'isPaid' => $order->getStatus() === OrderStatus::PAID,
+            // Kostenlose Veranstaltung: keine Zahlung, Tickets nach dem Opt-in
+            'isFree' => $order->isFree(),
             'isRefunded' => $order->getPaymentStatus() === PaymentStatus::REFUNDED,
             // Für einen Hinweis "Rechnung anbei"; angehängt nach invoices.pdf.attachTo
             'invoiceNumber' => $this->invoiceService->findCurrentInvoice($order)?->getNumber(),

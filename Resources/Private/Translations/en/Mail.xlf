@@ -120,6 +120,18 @@
                 <source>anbei erhalten Sie Ihre Rechnung als PDF.</source>
                 <target>please find your invoice attached as a PDF.</target>
             </trans-unit>
+            <trans-unit id="mail.free.subject" xml:space="preserve">
+                <source>Ihre Tickets – {0} ({1})</source>
+                <target>Your tickets – {0} ({1})</target>
+            </trans-unit>
+            <trans-unit id="mail.free.intro" xml:space="preserve">
+                <source>vielen Dank für Ihre Bestellung. Ihre Tickets finden Sie im Anhang.</source>
+                <target>thank you for your order. Please find your tickets attached.</target>
+            </trans-unit>
+            <trans-unit id="mail.optIn.intro.free" xml:space="preserve">
+                <source>vielen Dank für Ihre Bestellung. Bitte bestätigen Sie Ihre E-Mail-Adresse über den folgenden Link. Danach erhalten Sie Ihre Tickets per E-Mail.</source>
+                <target>thank you for your order. Please confirm your email address using the link below. You will then receive your tickets by email.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

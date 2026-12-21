@@ -29,5 +29,6 @@ class Package extends BasePackage
         $dispatcher->connect(OrderService::class, 'orderCancelled', MailService::class, 'sendCancelled');
         $dispatcher->connect(OrderService::class, 'orderPaid', MailService::class, 'sendPaid');
         $dispatcher->connect(OrderService::class, 'orderPaid', MailService::class, 'sendPaidNotification');
+        $dispatcher->connect(OrderService::class, 'freeOrderConfirmed', MailService::class, 'sendFreeTickets');
     }
 }
