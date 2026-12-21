@@ -96,7 +96,7 @@ class MailService
         }
 
         $this->sendToOrderer(self::TEMPLATE_OPT_IN, $order, [
-            'optInUri' => $this->buildConfirmationUri($order->getOptInToken()),
+            'optInUri' => $this->buildConfirmationUri($order->getOptInToken(), $order->getOptInUri()),
         ]);
     }
 
@@ -389,8 +389,13 @@ class MailService
      *
      * @throws LanyardException
      */
-    protected function buildConfirmationUri(string $token): string
+    protected function buildConfirmationUri(string $token, ?string $pageUri = null): string
     {
+        // Am Element verlinkte Bestätigungsseite, nur absolute Adressen
+        if ($pageUri !== null && preg_match('#^https?://#i', $pageUri) === 1) {
+            return $pageUri . (str_contains($pageUri, '?') ? '&' : '?') . 'token=' . rawurlencode($token);
+        }
+
         if ($this->confirmationUri === '') {
             throw new LanyardException('ISP.Lanyard.optIn.confirmationUri is not configured.', 1761220002);
         }

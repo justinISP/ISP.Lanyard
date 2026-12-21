@@ -77,7 +77,7 @@ prototype(ISP.Lanyard:Integration.OptIn) < prototype(Neos.Fusion:Component) {
 
             buttonLabel = ISP.Lanyard:Translate {
                 source = 'OptIn'
-                id = 'button'
+                id = ${free ? 'button.free' : 'button'}
                 fallback = 'Ticketanfrage jetzt bestätigen'
             }
         }

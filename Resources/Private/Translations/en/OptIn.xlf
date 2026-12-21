@@ -44,6 +44,10 @@
                 <source>Vielen Dank! Ihre Bestellung {0} ist bestätigt. Ihre Tickets haben wir Ihnen per E-Mail geschickt.</source>
                 <target>Thank you! Your order {0} is confirmed. We have emailed you your tickets.</target>
             </trans-unit>
+            <trans-unit id="button.free" xml:space="preserve">
+                <source>Bestellung bestätigen</source>
+                <target>Confirm order</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

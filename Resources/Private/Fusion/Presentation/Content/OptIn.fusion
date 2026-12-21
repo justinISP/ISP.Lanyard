@@ -1,0 +1,47 @@
+##
+# Element "Ticketbestellung bestätigen": Text und, solange offen, der
+# Button. Ungestaltet – das Sitepackage überschreibt die Styles.
+#
+prototype(ISP.Lanyard:Presentation.OptInElement) < prototype(Neos.Fusion:Component) {
+
+    text = ''
+    showButton = false
+    buttonLabel = ''
+
+    styles = '
+        .lanyardOptIn {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .lanyardOptInText p {
+            margin: 0;
+        }
+    '
+
+    integration = ${'<style data-slipstream>' + ISP.Skeleton.Minify.minifyCSS(this.styles) + '</style>'}
+
+    renderer = afx`
+        {props.integration}
+        <div class="lanyardOptInText"><p>{props.text}</p></div>
+        <div @if.showButton={props.showButton} class="lanyardOptInActions">
+            <Neos.Fusion.Form:Hidden field.name="token" />
+            <Neos.Fusion.Form:Button>{props.buttonLabel}</Neos.Fusion.Form:Button>
+        </div>
+    `
+}
+
+##
+# Ergebnis nach dem Bestätigen. Eigene Styles, weil danach das Formular
+# nicht mehr gerendert wird.
+#
+prototype(ISP.Lanyard:Presentation.OptInElement.Message) < prototype(Neos.Fusion:Component) {
+
+    text = ''
+
+    renderer = afx`
+        <div class="lanyardOptInMessage" role="status">
+            <p>{props.text}</p>
+        </div>
+    `
+}

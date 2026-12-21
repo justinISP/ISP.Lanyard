@@ -1,0 +1,6 @@
+prototype(ISP.Lanyard:Content.OptIn) < prototype(Neos.Neos:ContentComponent) {
+
+    renderer = afx`
+        <ISP.Lanyard:Integration.OptInElement />
+    `
+}

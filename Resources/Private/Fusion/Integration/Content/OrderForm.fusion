@@ -91,6 +91,11 @@ prototype(ISP.Lanyard:Integration.OrderForm.Renderer) < prototype(Neos.Fusion.Fo
                     absolute = true
                     @if.hasPage = ${q(node).property('failurePage')}
                 }
+                optInUri = Neos.Neos:NodeUri {
+                    node = ${q(node).property('optInPage')}
+                    absolute = true
+                    @if.hasPage = ${q(node).property('optInPage')}
+                }
                 soldOutMessage = ISP.Lanyard:Presentation.OrderForm.Message {
                     text = ISP.Lanyard:Translate {
                         id = 'soldOut'

@@ -378,3 +378,4 @@ Neos:
   Fusion:
     defaultContext:
       'ISP.Lanyard.OrderForm': 'ISP\Lanyard\Eel\OrderFormHelper'
+      'ISP.Lanyard.OptIn': 'ISP\Lanyard\Eel\OptInHelper'

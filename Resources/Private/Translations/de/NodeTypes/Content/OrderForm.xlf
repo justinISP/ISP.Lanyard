@@ -40,6 +40,12 @@
             <trans-unit id="ui.label" xml:space="preserve">
                 <source>Ticketbestellung</source>
             </trans-unit>
+            <trans-unit id="properties.optInPage" xml:space="preserve">
+                <source>Bestätigungsseite (E-Mail-Adresse)</source>
+            </trans-unit>
+            <trans-unit id="properties.optInPage.help" xml:space="preserve">
+                <source>Seite mit dem Element „Ticketbestellung bestätigen“. Der Link in der Bestätigungsmail führt dorthin. Leer: eine einfache Seite von Lanyard.</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

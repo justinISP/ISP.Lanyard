@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
  * - data: die Formulardaten
  * - formUri: Adresse der Formularseite, für "erneut bestellen"
  * - successUri, failureUri: Seiten nach der Online-Zahlung (optional)
+ * - optInUri: Bestätigungsseite für das Opt-in (optional)
  * - message: Inhalt nach dem Absenden ohne Online-Zahlung
  * - soldOutMessage: Plätze zwischen Prüfung und Buchung weg
  * - paymentErrorMessage: Gateway nicht erreichbar, oder eingeschaltete
@@ -84,6 +85,8 @@ class PlaceOrderAction extends AbstractAction
 
         try {
             if (!$this->paymentService->isOnline($order->getPaymentMethod())) {
+                $optInUri = (string)($this->options['optInUri'] ?? '');
+                $order->setOptInUri($optInUri !== '' ? $optInUri : null);
                 $this->orderService->place($order);
                 $response->setContent((string)($this->options['message'] ?? ''));
 

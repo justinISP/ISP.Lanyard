@@ -54,6 +54,17 @@
           editorOptions:
             constraints:
               mediaTypes: ['image/*']
+    optInPage:
+      type: reference
+      ui:
+        label: 'ISP.Lanyard:NodeTypes.Content.OrderForm:properties.optInPage'
+        help:
+          message: 'ISP.Lanyard:NodeTypes.Content.OrderForm:properties.optInPage.help'
+        inspector:
+          group: lanyard
+          position: 25
+          editorOptions:
+            nodeTypes: ['Neos.Neos:Document']
     successPage:
       type: reference
       ui:

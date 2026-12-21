@@ -1,0 +1,127 @@
+##
+# Element "Ticketbestellung bestätigen" auf der Bestätigungsseite.
+#
+# Wie das Bestellformular ungecacht über einen eigenen Pfad gerendert,
+# Logik am RuntimeForm und per @context.
+#
+# Zweistufig wie die Lanyard-Seite: Der Aufruf des Links (GET) zeigt nur
+# Text und Button, erst das Absenden (POST) bestätigt –
+# ISP.Lanyard:ConfirmOptIn.
+#
+prototype(ISP.Lanyard:Integration.OptInElement) < prototype(Neos.Fusion:Renderer) {
+    renderPath = '/lanyardOptInElement'
+}
+
+prototype(ISP.Lanyard:Integration.OptInElement.Renderer) < prototype(Neos.Fusion.Form:Runtime.RuntimeForm) {
+
+    @context {
+        lanyardLanguage = ${documentNode.context.dimensions.language[0] || 'de'}
+        # Stand zum Token aus dem Link, ändert nichts
+        lanyardOptIn = ${ISP.Lanyard.OptIn.inspect(request.arguments.token)}
+        lanyardInBackend = ${node.context.inBackend}
+    }
+
+    attributes.class = 'lanyardOptIn'
+
+    data {
+        token = ${request.arguments.token}
+    }
+
+    process = Neos.Fusion.Form:Runtime.SingleStepProcess {
+        schema {
+            token = ${Form.Schema.string()}
+        }
+
+        content = ISP.Lanyard:Presentation.OptInElement {
+            text = Neos.Fusion:Case {
+                backend {
+                    condition = ${lanyardInBackend}
+                    renderer = ISP.Lanyard:Translate {
+                        source = 'NodeTypes/Content/OptIn'
+                        id = 'backend.hint'
+                        fallback = 'Bestätigung der Ticketbestellung – Besteller sehen hier den Button aus der Bestätigungsmail.'
+                    }
+                }
+                state = ISP.Lanyard:Integration.OptInElement.Text {
+                    state = ${lanyardOptIn.state}
+                    free = ${lanyardOptIn.free}
+                    bookingNumber = ${lanyardOptIn.bookingNumber}
+                }
+            }
+            showButton = ${!lanyardInBackend && lanyardOptIn.state == 'pending'}
+            buttonLabel = ISP.Lanyard:Translate {
+                source = 'OptIn'
+                id = ${lanyardOptIn.free ? 'button.free' : 'button'}
+                fallback = 'Anfrage verbindlich bestätigen'
+            }
+        }
+
+        footer = null
+    }
+
+    action {
+        confirm {
+            type = 'ISP.Lanyard:ConfirmOptIn'
+            options {
+                token = ${data.token}
+                # {bookingNumber} ersetzt die Action
+                messages = Neos.Fusion:DataStructure {
+                    confirmed = ISP.Lanyard:Integration.OptInElement.Message {
+                        state = 'confirmed'
+                    }
+                    confirmedFree = ISP.Lanyard:Integration.OptInElement.Message {
+                        state = 'confirmed'
+                        free = true
+                    }
+                    alreadyConfirmed = ISP.Lanyard:Integration.OptInElement.Message {
+                        state = 'alreadyConfirmed'
+                    }
+                    expired = ISP.Lanyard:Integration.OptInElement.Message {
+                        state = 'expired'
+                    }
+                    soldOut = ISP.Lanyard:Integration.OptInElement.Message {
+                        state = 'soldOut'
+                    }
+                    invalid = ISP.Lanyard:Integration.OptInElement.Message {
+                        state = 'invalid'
+                    }
+                }
+            }
+        }
+    }
+}
+
+lanyardOptInElement = ISP.Lanyard:Integration.OptInElement.Renderer
+
+##
+# Text zum Stand, aus ISP.Lanyard/OptIn – dieselben Texte wie auf der
+# Lanyard-Seite.
+#
+prototype(ISP.Lanyard:Integration.OptInElement.Text) < prototype(Neos.Fusion:Component) {
+    state = 'invalid'
+    free = false
+    bookingNumber = ''
+
+    renderer = ISP.Lanyard:Translate {
+        source = 'OptIn'
+        id = ${(props.state == 'pending' || props.state == 'confirmed') && props.free ? props.state + '.free' : props.state}
+        arguments = ${[props.bookingNumber]}
+        fallback = ''
+    }
+}
+
+##
+# Ergebnis nach dem Absenden. Die Buchungsnummer setzt die Action ein.
+#
+prototype(ISP.Lanyard:Integration.OptInElement.Message) < prototype(Neos.Fusion:Component) {
+    state = 'invalid'
+    free = false
+
+    renderer = ISP.Lanyard:Presentation.OptInElement.Message {
+        text = ISP.Lanyard:Integration.OptInElement.Text {
+            state = ${props.state}
+            free = ${props.free}
+            bookingNumber = '{bookingNumber}'
+        }
+    }
+}

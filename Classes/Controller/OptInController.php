@@ -3,12 +3,8 @@ declare(strict_types=1);
 
 namespace ISP\Lanyard\Controller;
 
-use ISP\Lanyard\Domain\Exception\CapacityExceededException;
 use ISP\Lanyard\Domain\Model\Order;
-use ISP\Lanyard\Domain\Model\OrderStatus;
-use ISP\Lanyard\Domain\Repository\OrderRepository;
-use ISP\Lanyard\Domain\Service\OptInTokenService;
-use ISP\Lanyard\Domain\Service\OrderService;
+use ISP\Lanyard\Domain\Service\OptInConfirmationService;
 use Neos\Flow\Annotations as Flow;
 use Neos\Flow\Mvc\Controller\ActionController;
 use Neos\Flow\Mvc\View\ViewInterface;
@@ -22,18 +18,23 @@ use Neos\Fusion\View\FusionView;
  * automatisch auf und würden sonst Bestellungen ohne Zutun des
  * Bestellers bestätigen.
  *
+ * Rückfall, wenn am Element "Ticketbestellung" keine Bestätigungsseite
+ * verlinkt ist – sonst übernimmt das Inhaltselement "Ticketbestellung
+ * bestätigen" auf dieser Seite. Die Logik steckt für beide im
+ * OptInConfirmationService.
+ *
  * Gerendert wird über Fusion, Pfad 'lanyardOptIn'. Welche Dateien
  * geladen werden, steht in ISP.Lanyard.optIn.fusionPathPatterns –
  * das Sitepackage hängt dort seine eigene Fassung an.
  */
 class OptInController extends ActionController
 {
-    public const STATE_PENDING = 'pending';
-    public const STATE_CONFIRMED = 'confirmed';
-    public const STATE_ALREADY_CONFIRMED = 'alreadyConfirmed';
-    public const STATE_EXPIRED = 'expired';
-    public const STATE_SOLD_OUT = 'soldOut';
-    public const STATE_INVALID = 'invalid';
+    public const STATE_PENDING = OptInConfirmationService::STATE_PENDING;
+    public const STATE_CONFIRMED = OptInConfirmationService::STATE_CONFIRMED;
+    public const STATE_ALREADY_CONFIRMED = OptInConfirmationService::STATE_ALREADY_CONFIRMED;
+    public const STATE_EXPIRED = OptInConfirmationService::STATE_EXPIRED;
+    public const STATE_SOLD_OUT = OptInConfirmationService::STATE_SOLD_OUT;
+    public const STATE_INVALID = OptInConfirmationService::STATE_INVALID;
 
     /**
      * @var string
@@ -41,13 +42,7 @@ class OptInController extends ActionController
     protected $defaultViewObjectName = FusionView::class;
 
     #[Flow\Inject]
-    protected OrderRepository $orderRepository;
-
-    #[Flow\Inject]
-    protected OrderService $orderService;
-
-    #[Flow\Inject]
-    protected OptInTokenService $optInTokenService;
+    protected OptInConfirmationService $confirmationService;
 
     #[Flow\InjectConfiguration(path: 'optIn.fusionPathPatterns', package: 'ISP.Lanyard')]
     protected array $fusionPathPatterns = [];
@@ -65,9 +60,9 @@ class OptInController extends ActionController
      */
     public function showAction(string $token = ''): void
     {
-        $order = $this->findOrder($token);
+        ['state' => $state, 'order' => $order] = $this->confirmationService->inspect($token);
 
-        $this->assignState($order, $this->determineState($order), $token);
+        $this->assignState($order, $state, $token);
     }
 
     /**
@@ -77,64 +72,9 @@ class OptInController extends ActionController
     #[Flow\SkipCsrfProtection]
     public function confirmAction(string $token = ''): void
     {
-        $order = $this->findOrder($token);
-        $state = $this->determineState($order);
-
-        if ($order !== null && $state === self::STATE_EXPIRED && $order->getStatus() === OrderStatus::RECEIVED) {
-            // Sofort verfallen lassen, statt auf das Aufräum-Kommando
-            // zu warten.
-            $this->orderService->expire($order);
-        }
-
-        if ($order !== null && $state === self::STATE_PENDING) {
-            try {
-                $this->orderService->confirmOptIn($order);
-                $state = self::STATE_CONFIRMED;
-            } catch (CapacityExceededException) {
-                // Die Bestellung bleibt RECEIVED und verfällt regulär.
-                $state = self::STATE_SOLD_OUT;
-            }
-        }
+        ['state' => $state, 'order' => $order] = $this->confirmationService->confirm($token);
 
         $this->assignState($order, $state, $token);
-    }
-
-    protected function findOrder(string $token): ?Order
-    {
-        if ($token === '') {
-            return null;
-        }
-
-        $order = $this->orderRepository->findOneByOptInToken($token);
-
-        if (!$order instanceof Order || !$this->optInTokenService->matches((string)$order->getOptInToken(), $token)) {
-            return null;
-        }
-
-        return $order;
-    }
-
-    /**
-     * Nach dem Opt-in wird der Token gelöscht. Ein zweiter Klick auf
-     * denselben Link landet deshalb bei STATE_INVALID, nicht bei
-     * STATE_ALREADY_CONFIRMED – der Fall tritt nur auf, wenn der Token
-     * noch steht, die Bestellung aber schon weiter ist.
-     */
-    protected function determineState(?Order $order): string
-    {
-        if ($order === null) {
-            return self::STATE_INVALID;
-        }
-
-        if ($order->getStatus() !== OrderStatus::RECEIVED) {
-            return $order->isBlockingCapacity() ? self::STATE_ALREADY_CONFIRMED : self::STATE_INVALID;
-        }
-
-        if ($order->isOptInExpired($this->orderService->getOptInLifetime())) {
-            return self::STATE_EXPIRED;
-        }
-
-        return self::STATE_PENDING;
     }
 
     protected function assignState(?Order $order, string $state, string $token): void

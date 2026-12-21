@@ -318,6 +318,17 @@ class Order
     protected ?string $failureUri = null;
 
     /**
+     * Bestätigungsseite für das Opt-in, verlinkt am Element
+     * "Ticketbestellung". Der Link in der Opt-in-Mail führt mit
+     * ?token=… dorthin; leer: die Seite von Lanyard.
+     *
+     * @var string|null
+     *
+     * @ORM\Column(length=1000, nullable=true)
+     */
+    protected ?string $optInUri = null;
+
+    /**
      * Gehasht, nie im Klartext. Dient dem Rate-Limit und der
      * Missbrauchsanalyse.
      *
@@ -741,6 +752,16 @@ class Order
     public function setFailureUri(?string $failureUri): void
     {
         $this->failureUri = $failureUri;
+    }
+
+    public function getOptInUri(): ?string
+    {
+        return $this->optInUri;
+    }
+
+    public function setOptInUri(?string $optInUri): void
+    {
+        $this->optInUri = $optInUri;
     }
 
     /**

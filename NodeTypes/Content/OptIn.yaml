@@ -1,0 +1,16 @@
+#
+# Texte aus ISP.Lanyard/NodeTypes/Content/OptIn.xlf
+#
+# Gehört auf die Seite, die am Element "Ticketbestellung" als
+# Bestätigungsseite verlinkt ist. Zeigt zum Link aus der Opt-in-Mail
+# den Button, nach dem Klick das Ergebnis.
+#
+'ISP.Lanyard:Content.OptIn':
+  superTypes:
+    'Neos.Neos:Content': true
+  ui:
+    label: 'ISP.Lanyard:NodeTypes.Content.OptIn:ui.label'
+    help:
+      message: 'ISP.Lanyard:NodeTypes.Content.OptIn:ui.help'
+    icon: 'icon-envelope-open-text'
+    group: plugins

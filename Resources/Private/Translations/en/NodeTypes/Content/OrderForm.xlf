@@ -52,6 +52,14 @@
                 <source>Ticketbestellung</source>
                 <target>Ticket order</target>
             </trans-unit>
+            <trans-unit id="properties.optInPage" xml:space="preserve">
+                <source>Bestätigungsseite (E-Mail-Adresse)</source>
+                <target>Confirmation page (email address)</target>
+            </trans-unit>
+            <trans-unit id="properties.optInPage.help" xml:space="preserve">
+                <source>Seite mit dem Element „Ticketbestellung bestätigen“. Der Link in der Bestätigungsmail führt dorthin. Leer: eine einfache Seite von Lanyard.</source>
+                <target>Page with the element "Confirm ticket order". The link in the confirmation email leads there. Empty: a simple Lanyard page.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

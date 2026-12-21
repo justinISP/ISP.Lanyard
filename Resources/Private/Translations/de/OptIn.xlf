@@ -34,6 +34,9 @@
             <trans-unit id="confirmed.free" xml:space="preserve">
                 <source>Vielen Dank! Ihre Bestellung {0} ist bestätigt. Ihre Tickets haben wir Ihnen per E-Mail geschickt.</source>
             </trans-unit>
+            <trans-unit id="button.free" xml:space="preserve">
+                <source>Bestellung bestätigen</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>
