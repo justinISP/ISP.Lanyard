@@ -42,6 +42,20 @@ class MailService
     public const TEMPLATE_INVOICE = 'invoice';
     public const TEMPLATE_FREE = 'free';
 
+    /**
+     * Mails, die eine Kopie an mail.bcc.addresses bekommen, wenn
+     * mail.bcc.templates nichts anderes sagt: alle mit Tickets oder
+     * Rechnung im Anhang – als letzter Weg, falls beim Besteller nichts
+     * ankommt.
+     */
+    protected const DEFAULT_BCC_TEMPLATES = [
+        self::TEMPLATE_CONFIRMED,
+        self::TEMPLATE_PAID,
+        self::TEMPLATE_FREE,
+        self::TEMPLATE_CANCELLED,
+        self::TEMPLATE_INVOICE,
+    ];
+
     #[Flow\Inject]
     protected MailerService $mailerService;
 
@@ -262,6 +276,12 @@ class MailService
             $email->replyTo($replyTo);
         }
 
+        $bcc = $this->bccFor($templateName);
+
+        if ($bcc !== []) {
+            $email->bcc(...$bcc);
+        }
+
         // Der Statuswechsel ist zu diesem Zeitpunkt bereits gespeichert.
         // Ein Versandfehler soll ihn nicht als gescheitert erscheinen
         // lassen, sondern landet im Log.
@@ -275,6 +295,22 @@ class MailService
                 $exception->getMessage()
             ));
         }
+    }
+
+    /**
+     * Blindkopie-Empfänger für diese Mail: mail.bcc.addresses (leer =
+     * keine Kopie), für die Mails in mail.bcc.templates
+     * (Standard: DEFAULT_BCC_TEMPLATES).
+     *
+     * @return array<int, string>
+     */
+    protected function bccFor(string $templateName): array
+    {
+        $settings = (array)($this->mailSettings['bcc'] ?? []);
+        $addresses = array_values(array_filter(array_map('trim', (array)($settings['addresses'] ?? [])), 'strlen'));
+        $templates = isset($settings['templates']) ? (array)$settings['templates'] : self::DEFAULT_BCC_TEMPLATES;
+
+        return in_array($templateName, $templates, true) ? $addresses : [];
     }
 
     /**
